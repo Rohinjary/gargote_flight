@@ -18,6 +18,8 @@ Flight::route('POST /deconnexion', [AuthController::class, 'postLogout']);
 Flight::route('GET /clients', [CustomerController::class, 'index']);
 Flight::route('POST /clients', [CustomerController::class, 'create']);
 
+Flight::route('GET /clients/@id', [CustomerController::class, 'show']);
+
 Flight::route('GET /accueil', function () {
     if (!Garde::verifier()) {
         Flight::halt(403, 'Vous devez être connecté pour accéder à cette page.');

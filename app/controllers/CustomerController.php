@@ -12,16 +12,66 @@ class CustomerController
             return;
         }
 
+        $query = Flight::request()->query;
+
+        $search = is_string($query->q) ? trim($query->q) : '';
+        $archive = in_array($query->archive, ['actifs', 'archives', 'tous'], true)
+            ? $query->archive
+            : 'actifs';
+        $sort = $query->tri === 'telephone' ? 'telephone' : 'nom';
+        $direction = $query->sens === 'desc' ? 'desc' : 'asc';
+        $requestedPage = is_string($query->page)
+            ? filter_var($query->page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
+
         $form = $_SESSION[self::FORM_SESSION_KEY] ?? [];
         unset($_SESSION[self::FORM_SESSION_KEY]);
 
         $repository = new CustomerRepository(Flight::db());
+        $result = $repository->paginate(
+            $search,
+            $archive,
+            $sort,
+            $direction,
+            $requestedPage === false ? 1 : $requestedPage
+        );
 
-        page('clients/index', [
-            'customers' => $repository->findActive(),
+        page('clients/index', $result + [
+            'filters' => ['q' => $search, 'archive' => $archive, 'tri' => $sort, 'sens' => $direction],
             'values' => $form['values'] ?? [],
             'errors' => $form['errors'] ?? [],
         ], 'Clients');
+    }
+
+    public static function show(string $id): void
+    {
+        if (!Garde::verifier(['user', 'manager'])) {
+            Flight::halt(403, 'Vous n’avez pas accès à cette fiche client.');
+            return;
+        }
+
+        $customerId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($customerId === false) {
+            Flight::halt(404, 'Client introuvable.');
+            return;
+        }
+
+        $repository = new CustomerRepository(Flight::db());
+        $customer = $repository->findById($customerId);
+
+        if ($customer === null) {
+            Flight::halt(404, 'Client introuvable.');
+            return;
+        }
+
+        page('clients/show', [
+            'customer' => $customer,
+            'orders' => $repository->findOrders($customerId),
+        ], 'Fiche client', [
+            ['label' => 'Clients', 'url' => '/clients'],
+            ['label' => $customer['name']],
+        ]);
     }
 
     public static function create(): void

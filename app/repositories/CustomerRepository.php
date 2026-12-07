@@ -7,14 +7,91 @@ class CustomerRepository
     {
     }
 
-    public function findActive(): array
+    public function paginate(
+        string $search,
+        string $archive,
+        string $sort,
+        string $direction,
+        int $page
+    ): array {
+        $perPage = 10;
+        $column = $sort === 'telephone' ? 'phone' : 'name';
+        $order = $direction === 'desc' ? 'DESC' : 'ASC';
+
+        $conditions = match ($archive) {
+            'archives' => ['deleted_at IS NOT NULL'],
+            'tous' => [],
+            default => ['deleted_at IS NULL'],
+        };
+
+        $params = [];
+
+        if ($search !== '') {
+            $conditions[] = "(instr(lower(name), lower(:name_search)) > 0
+                OR instr(replace(COALESCE(phone, ''), ' ', ''), :phone_search) > 0)";
+
+            $params['name_search'] = $search;
+            $params['phone_search'] = preg_replace('/\s+/', '', $search);
+        }
+
+        $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
+
+        $count = $this->pdo->prepare("SELECT COUNT(*) FROM customers $where");
+        $count->execute($params);
+
+        $total = (int) $count->fetchColumn();
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pages);
+
+        $statement = $this->pdo->prepare(
+            "SELECT id, name, phone, deleted_at
+            FROM customers $where
+            ORDER BY $column COLLATE NOCASE $order, id ASC
+            LIMIT :limit OFFSET :offset"
+        );
+
+        foreach ($params as $key => $value) {
+            $statement->bindValue(':' . $key, $value, PDO::PARAM_STR);
+        }
+
+        $statement->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $statement->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+        $statement->execute();
+
+        return [
+            'customers' => $statement->fetchAll(),
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+        ];
+    }
+
+    public function findById(int $id): ?array
     {
-        return $this->pdo->query(
-            'SELECT id, name, phone
-             FROM customers
-             WHERE deleted_at IS NULL
-             ORDER BY name COLLATE NOCASE, id'
-        )->fetchAll();
+        $statement = $this->pdo->prepare(
+            'SELECT id, name, phone, deleted_at FROM customers WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        $customer = $statement->fetch();
+
+        return $customer === false ? null : $customer;
+    }
+
+    public function findOrders(int $customerId): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT o.id, o.status, o.created_at,
+                    COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
+            FROM orders o
+            LEFT JOIN order_lines ol ON ol.order_id = o.id
+            WHERE o.customer_id = :customer_id
+            GROUP BY o.id, o.status, o.created_at
+            ORDER BY o.created_at DESC, o.id DESC'
+        );
+        $statement->execute(['customer_id' => $customerId]);
+
+        return $statement->fetchAll();
     }
 
     public function create(string $name, ?string $phone): void
