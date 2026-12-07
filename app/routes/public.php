@@ -1,6 +1,11 @@
 <?php
 
 Flight::route('GET /', function () {
+    if (!Garde::verifier(['user', 'manager'])) {
+        Flight::halt(403, 'Le catalogue est réservé aux employés et aux gestionnaires.');
+        return;
+    }
+
     $products = Flight::db()->query(
         'SELECT categories.name AS category, products.name, products.description, products.price
          FROM products

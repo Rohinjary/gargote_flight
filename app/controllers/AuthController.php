@@ -7,7 +7,7 @@ class AuthController
 
     public static function showRegister(): void
     {
-        if (Auth::user() !== null) {
+        if (Garde::verifier()) {
             Flight::halt(403, 'Cette page est réservée aux visiteurs.');
             return;
         }
@@ -23,7 +23,7 @@ class AuthController
 
     public static function postRegister(): void
     {
-        if (Auth::user() !== null) {
+        if (Garde::verifier()) {
             Flight::halt(403, 'Cette action est réservée aux visiteurs.');
             return;
         }
@@ -67,5 +67,77 @@ class AuthController
 
         Flash::add('error', 'Corrigez les champs signalés pour créer votre compte.');
         Flight::redirect(url('/inscription'), 303);
+    }
+
+    public static function showLogin(): void
+    {
+        if (Garde::verifier()) {
+            Flight::redirect(url('/accueil'), 303);
+            return;
+        }
+
+        $email = $_SESSION['login_email'] ?? '';
+        unset($_SESSION['login_email']);
+
+        page('auth/login', ['email' => $email], 'Connexion');
+    }
+
+    public static function postLogin(): void
+    {
+        if (Garde::verifier()) {
+            Flight::halt(403, 'Vous êtes déjà connecté.');
+            return;
+        }
+
+        $data = Flight::request()->data;
+        $token = $data->_csrf_token;
+
+        if (!Csrf::isValid(is_string($token) ? $token : null)) {
+            Flight::halt(403, 'Formulaire invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
+        $rawEmail = $data->email;
+        $email = is_string($rawEmail) ? strtolower(trim($rawEmail)) : '';
+        $password = $data->password;
+
+        $repository = new UserRepository(Flight::db());
+        $user = filter_var($email, FILTER_VALIDATE_EMAIL)
+            ? $repository->findByEmail($email)
+            : null;
+
+        if ($user === null || !is_string($password)
+            || str_contains($password, "\0") || strlen($password) > 72
+            || !password_verify($password, $user['password_hash'])
+            || (int) $user['actif'] !== 1) {
+            $_SESSION['login_email'] = $email;
+            Flash::add('error', 'Connexion impossible. Vérifiez vos identifiants ou contactez un administrateur.');
+            Flight::redirect(url('/connexion'), 303);
+            return;
+        }
+
+        unset($_SESSION['login_email']);
+        Auth::login($user);
+        Flash::add('success', 'Vous êtes connecté.');
+        Flight::redirect(url('/accueil'), 303);
+    }
+
+    public static function postLogout(): void
+    {
+        $token = Flight::request()->data->_csrf_token;
+
+        if (!Csrf::isValid(is_string($token) ? $token : null)) {
+            Flight::halt(403, 'Formulaire invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
+        if (!Garde::verifier()) {
+            Flight::halt(403, 'Vous devez être connecté pour effectuer cette action.');
+            return;
+        }
+
+        Auth::logout();
+        Flash::add('success', 'Vous êtes déconnecté.');
+        Flight::redirect(url('/connexion'), 303);
     }
 }

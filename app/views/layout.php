@@ -10,7 +10,16 @@
 <body class="app-body">
     <header class="navbar app-header mb-4">
         <div class="container">
-            <a class="navbar-brand" href="<?= e(url('/')) ?>">Gargote</a>
+            <a class="navbar-brand" href="<?= e(url(Auth::user() === null ? '/connexion' : '/accueil')) ?>">Gargote</a>
+
+            <?php if (Auth::user() !== null): ?>
+                <form class="navbar-form navbar-right" method="post" action="<?= e(url('/deconnexion')) ?>">
+                    <?= Csrf::field() ?>
+                    <button class="btn btn-default" type="submit">Se déconnecter</button>
+                </form>
+            <?php else: ?>
+                <a class="navbar-text navbar-right" href="<?= e(url('/connexion')) ?>">Connexion</a>
+            <?php endif; ?>
         </div>
     </header>
 

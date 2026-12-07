@@ -3,8 +3,26 @@ declare(strict_types=1);
 
 class Garde
 {
-    public static function verifier(): bool
+    public static function verifier(array $roles = []): bool
     {
-        return Auth::id() !== null;
+        $id = Auth::id();
+
+        if ($id === null) {
+            return false;
+        }
+
+        require_once __DIR__ . '/../repositories/UserRepository.php';
+
+        $repository = new UserRepository(Flight::db());
+        $user = $repository->findForSession($id);
+
+        if ($user === null || (int) $user['actif'] !== 1) {
+            Auth::logout();
+            return false;
+        }
+
+        Auth::refreshUser($user);
+
+        return $roles === [] || in_array($user['role'], $roles, true);
     }
 }
