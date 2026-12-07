@@ -1,18 +1,30 @@
 <?php
+
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../database/seed.php';
 
-$dbPath = defined('DB_PATH') ? DB_PATH : __DIR__ . '/../storage/database.sqlite';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/core/Flash.php';
+require_once __DIR__ . '/core/Csrf.php';
+require_once __DIR__ . '/core/Auth.php';
+require_once __DIR__ . '/core/Garde.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+initDatabase(DB_PATH);
+
+// Connexion à la base de données
 Flight::register('db', 'PDO', [
-    'sqlite:' . $dbPath,
-    null, // Pas d'utilisateur pour SQLite
-    null, // Pas de mot de passe pour SQLite
+    'sqlite:' . DB_PATH,
+    null,
+    null,
     [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]
 ], function ($pdo) {
-    // Active les contraintes de clés étrangères à chaque connexion
     $pdo->exec('PRAGMA foreign_keys = ON;');
 });
 

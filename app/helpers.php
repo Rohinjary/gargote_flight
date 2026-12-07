@@ -22,12 +22,8 @@ function redirect_to(string $path): never
  * @param array<string, mixed> $data
  * @param array<int, array{label: string, url?: string}> $ariane
  */
-function page(string $vue, array $data = [], string $titre = 'Mes Taches', array $ariane = []): void
+function page(string $vue, array $data = [], string $titre = 'Gargote', array $ariane = []): void
 {
-    $data['titre'] = $titre;
-    $data['ariane'] = $ariane;
-    $data['contentView'] = __DIR__ . '/views/' . ltrim($vue, '/') . '.php';
-
-    extract($data, EXTR_SKIP);
-    require __DIR__ . '/views/layout.php';
+    Flight::render($vue, $data, 'content');
+    Flight::render('layout', ['titre' => $titre, 'ariane' => $ariane]);
 }

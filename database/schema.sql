@@ -1,46 +1,84 @@
+-- Gargote : SQLite. A executer sur une base neuve.
 PRAGMA foreign_keys = ON;
+BEGIN;
 
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom TEXT NOT NULL,
-    prenom TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL CHECK (trim(nom) <> ''),
+    prenom TEXT NOT NULL CHECK (trim(prenom) <> ''),
+    email TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (trim(email) <> '' AND email = trim(email)),
     password_hash TEXT NOT NULL,
     telephone TEXT,
-    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
-    actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1)),
-    par_page INTEGER NOT NULL DEFAULT 10,
-    tentatives INTEGER NOT NULL DEFAULT 0,
+    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'manager', 'admin')),
+    actif INTEGER NOT NULL DEFAULT 0 CHECK (actif IN (0, 1)),
+    par_page INTEGER NOT NULL DEFAULT 10 CHECK (typeof(par_page) = 'integer' AND par_page > 0),
+    tentatives INTEGER NOT NULL DEFAULT 0 CHECK (typeof(tentatives) = 'integer' AND tentatives >= 0),
     bloque_jusqua TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS taches (
+CREATE TABLE customers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    titre TEXT NOT NULL,
-    description TEXT,
-    statut TEXT NOT NULL DEFAULT 'a_faire' CHECK (statut IN ('a_faire', 'en_cours', 'terminee')),
-    priorite INTEGER NOT NULL DEFAULT 2 CHECK (priorite IN (1, 2, 3)),
-    echeance TEXT,
+    name TEXT NOT NULL CHECK (trim(name) <> ''),
+    phone TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT,
-    termine_le TEXT,
-    deleted_at TEXT,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    deleted_at TEXT
 );
 
-CREATE TABLE IF NOT EXISTS journal (
+CREATE TABLE categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER,
-    tache_id INTEGER,
-    action TEXT NOT NULL,
-    details TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-    FOREIGN KEY (tache_id) REFERENCES taches(id) ON DELETE SET NULL
+    name TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (trim(name) <> ''),
+    deleted_at TEXT
 );
 
-CREATE INDEX IF NOT EXISTS idx_taches_user_deleted ON taches(user_id, deleted_at);
-CREATE INDEX IF NOT EXISTS idx_taches_statut_echeance ON taches(statut, echeance);
-CREATE INDEX IF NOT EXISTS idx_journal_tache ON journal(tache_id);
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+    name TEXT NOT NULL CHECK (trim(name) <> ''),
+    description TEXT,
+    price INTEGER NOT NULL CHECK (typeof(price) = 'integer' AND price > 0),
+    available INTEGER NOT NULL DEFAULT 1 CHECK (available IN (0, 1)),
+    deleted_at TEXT
+);
+
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    status TEXT NOT NULL DEFAULT 'en_cours' CHECK (status IN ('en_cours', 'servie', 'annulee')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT,
+    served_at TEXT,
+    cancelled_at TEXT,
+    cancellation_reason TEXT,
+    deleted_at TEXT,
+    CHECK (
+        (status = 'en_cours' AND served_at IS NULL AND cancelled_at IS NULL AND cancellation_reason IS NULL)
+        OR (status = 'servie' AND served_at IS NOT NULL AND cancelled_at IS NULL AND cancellation_reason IS NULL)
+        OR (status = 'annulee' AND served_at IS NULL AND cancelled_at IS NOT NULL AND cancellation_reason IS NOT NULL AND trim(cancellation_reason) <> '')
+    ),
+    CHECK (deleted_at IS NULL OR status = 'annulee'),
+    CHECK (served_at IS NULL OR served_at >= created_at),
+    CHECK (cancelled_at IS NULL OR cancelled_at >= created_at)
+);
+
+CREATE TABLE order_lines (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+    product_name TEXT NOT NULL CHECK (trim(product_name) <> ''),
+    quantity INTEGER NOT NULL CHECK (typeof(quantity) = 'integer' AND quantity > 0),
+    unit_price INTEGER NOT NULL CHECK (typeof(unit_price) = 'integer' AND unit_price > 0),
+    UNIQUE (order_id, product_id)
+);
+
+-- Index pour les jointures et les filtres courants.
+CREATE INDEX idx_customers_name ON customers(name);
+CREATE INDEX idx_products_category ON products(category_id);
+CREATE INDEX idx_orders_customer ON orders(customer_id);
+CREATE INDEX idx_orders_user ON orders(user_id);
+CREATE INDEX idx_orders_status_date ON orders(status, created_at);
+CREATE INDEX idx_order_lines_product ON order_lines(product_id);
+
+COMMIT;
