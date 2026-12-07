@@ -40,7 +40,9 @@ class Auth
             session_start();
         }
 
-        unset($user['password_hash']);
+        session_regenerate_id(true);
+        unset($user['password_hash'], $_SESSION['csrf_token']);
+
         $_SESSION[self::SESSION_KEY] = $user;
         $_SESSION[self::LAST_ACTIVITY_KEY] = time();
     }
@@ -51,6 +53,12 @@ class Auth
             session_start();
         }
 
-        unset($_SESSION[self::SESSION_KEY], $_SESSION[self::LAST_ACTIVITY_KEY]);
+        unset(
+            $_SESSION[self::SESSION_KEY],
+            $_SESSION[self::LAST_ACTIVITY_KEY],
+            $_SESSION['csrf_token']
+        );
+
+        session_regenerate_id(true);
     }
 }

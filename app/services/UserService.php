@@ -1,12 +1,22 @@
 <?php
-class UserService {
-  private $repo;
-  public function __construct(UserRepository $repo) { $this->repo = $repo; }
+declare(strict_types=1);
 
-  public function register(array $values, $plainPassword) {
-    $hash = password_hash((string)$plainPassword, PASSWORD_DEFAULT);
-    return $this->repo->create(
-      $values['nom'], $values['prenom'], $values['email'], $hash, $values['telephone']
-    );
-  }
+class UserService
+{
+    public function __construct(private UserRepository $repo)
+    {
+    }
+
+    public function register(array $values, string $plainPassword): bool
+    {
+        $hash = password_hash($plainPassword, PASSWORD_DEFAULT);
+
+        return $this->repo->create(
+            $values['nom'],
+            $values['prenom'],
+            $values['email'],
+            $hash,
+            $values['telephone']
+        );
+    }
 }
