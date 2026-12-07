@@ -14,6 +14,32 @@
     </header>
 
     <main class="container mb-5">
+        <?php if (!empty($ariane)): ?>
+            <nav aria-label="Fil d’Ariane">
+                <ol class="breadcrumb">
+                    <?php foreach ($ariane as $item): ?>
+                        <li class="breadcrumb-item">
+                            <?php if (!empty($item['url'])): ?>
+                                <a href="<?= e(url($item['url'])) ?>"><?= e($item['label']) ?></a>
+                            <?php else: ?>
+                                <?= e($item['label']) ?>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            </nav>
+        <?php endif; ?>
+
+        <?php foreach (Flash::all() as $flash): ?>
+            <?php $alert = match ($flash['type']) {
+                'error', 'danger' => 'danger',
+                'success' => 'success',
+                'warning' => 'warning',
+                default => 'info',
+            }; ?>
+            <div class="alert alert-<?= e($alert) ?>" role="alert"><?= e($flash['message']) ?></div>
+        <?php endforeach; ?>
+
         <?= $content ?? '' ?>
     </main>
 </body>

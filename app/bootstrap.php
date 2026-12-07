@@ -3,16 +3,21 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../database/seed.php';
 
-$dbPath = defined('DB_PATH')
-    ? DB_PATH
-    : __DIR__ . '/../storage/database.sqlite';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/core/Flash.php';
+require_once __DIR__ . '/core/Csrf.php';
+require_once __DIR__ . '/core/Auth.php';
+require_once __DIR__ . '/core/Garde.php';
 
-// Initialisation automatique
-initDatabase($dbPath);
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+initDatabase(DB_PATH);
 
 // Connexion à la base de données
 Flight::register('db', 'PDO', [
-    'sqlite:' . $dbPath,
+    'sqlite:' . DB_PATH,
     null,
     null,
     [
