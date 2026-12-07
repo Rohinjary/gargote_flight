@@ -1,0 +1,12 @@
+# Bases de données SQLite locales
+storage/*.sqlite
+storage/*.sqlite-journal
+storage/*.sqlite-wal
+storage/*.sqlite-shm
+
+# Optionnel : dépendances & fichiers temporaires
+/vendor/
+/node_modules/
+.DS_Store
+.~lock.*
+*.docx
