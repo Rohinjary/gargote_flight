@@ -1,0 +1,89 @@
+:root {
+    font-size: 100%;
+    --gargote-ink: #29231e;
+    --gargote-paper: #f7f4ef;
+    --gargote-accent: #873b25;
+    --gargote-accent-hover: #692d1d;
+    --gargote-border: #8d8175;
+    --gargote-error: #a12724;
+}
+
+.app-body {
+    background: var(--gargote-paper);
+    color: var(--gargote-ink);
+}
+
+.app-header {
+    background: #fff;
+    border-bottom: 1px solid #ded6cc;
+}
+
+.app-header .navbar-brand {
+    color: var(--gargote-ink);
+    font-weight: 700;
+}
+
+.form-panel {
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 2rem);
+    background: #fff;
+    border: 1px solid #ded6cc;
+    border-radius: .75rem;
+}
+
+.form-panel h1 {
+    font-size: clamp(1.65rem, 4vw, 2rem);
+    font-weight: 700;
+}
+
+.app-body .form-label { font-weight: 600; }
+.app-body .form-control { min-height: 2.75rem; border-color: var(--gargote-border); }
+.app-body .form-control.is-invalid { border-color: var(--gargote-error); }
+.app-body .invalid-feedback { color: var(--gargote-error); }
+
+.app-body .btn-primary {
+    min-height: 2.75rem;
+    background-color: var(--gargote-accent);
+    border-color: var(--gargote-accent);
+}
+
+.app-body .btn-primary:hover {
+    background-color: var(--gargote-accent-hover);
+    border-color: var(--gargote-accent-hover);
+}
+
+.app-body :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--gargote-accent-hover);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .app-body .btn-primary { transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+    .app-body .btn-primary:hover { transform: translateY(-2px); }
+    .app-body .btn-primary:active { transform: translateY(0); }
+}
+
+/* Classes utilisées par les vues et absentes du Bootstrap 3 local. */
+.app-body .mb-4 { margin-bottom: 1.5rem; }
+.app-body .mb-5 { margin-bottom: 3rem; }
+.app-body .mt-4 { margin-top: 1.5rem; }
+
+.form-panel .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+}
+
+.form-panel .row::before,
+.form-panel .row::after { display: none; }
+.form-panel .col-12 { min-width: 0; }
+.form-panel .form-text { margin-top: .25rem; color: #62584e; }
+.form-panel .invalid-feedback { margin-top: .25rem; }
+
+@media (min-width: 576px) {
+    .form-panel .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-panel .col-12 { grid-column: 1 / -1; }
+    .form-panel .col-sm-6 { grid-column: auto; float: none; width: auto; padding: 0; }
+}

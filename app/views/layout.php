@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($titre ?? 'Gargote') ?> | Gargote</title>
+    <title><?= e(isset($titre) && $titre !== 'Gargote' ? $titre . ' | Gargote' : 'Gargote') ?></title>
     <link rel="stylesheet" href="<?= e(url('/css/bootstrap.min.css')) ?>">
+    <link rel="stylesheet" href="<?= e(url('/css/gargote.css')) ?>">
 </head>
-<body class="bg-light">
-    <header class="navbar navbar-dark bg-dark mb-4">
+<body class="app-body">
+    <header class="navbar app-header mb-4">
         <div class="container">
             <a class="navbar-brand" href="<?= e(url('/')) ?>">Gargote</a>
         </div>
@@ -37,7 +38,15 @@
                 'warning' => 'warning',
                 default => 'info',
             }; ?>
-            <div class="alert alert-<?= e($alert) ?>" role="alert"><?= e($flash['message']) ?></div>
+            <?php $label = match ($alert) {
+                'danger' => 'Erreur',
+                'warning' => 'Attention',
+                'success' => 'Succès',
+                default => 'Information',
+            }; ?>
+            <div class="alert alert-<?= e($alert) ?>" role="<?= in_array($alert, ['danger', 'warning'], true) ? 'alert' : 'status' ?>">
+                <strong><?= e($label) ?>.</strong> <?= e($flash['message']) ?>
+            </div>
         <?php endforeach; ?>
 
         <?= $content ?? '' ?>
