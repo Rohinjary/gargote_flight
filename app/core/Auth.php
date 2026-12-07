@@ -41,10 +41,15 @@ class Auth
         }
 
         session_regenerate_id(true);
-        unset($user['password_hash'], $_SESSION['csrf_token']);
-
-        $_SESSION[self::SESSION_KEY] = $user;
+        unset($_SESSION['csrf_token']);
+        self::refreshUser($user);
         $_SESSION[self::LAST_ACTIVITY_KEY] = time();
+    }
+
+    public static function refreshUser(array $user): void
+    {
+        unset($user['password_hash']);
+        $_SESSION[self::SESSION_KEY] = $user;
     }
 
     public static function logout(): void
