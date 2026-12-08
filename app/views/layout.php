@@ -19,6 +19,7 @@
                     <a class="navbar-text" href="<?= e(url('/clients')) ?>">Clients</a>
                     <?php if (($currentUser['role'] ?? null) === 'manager'): ?>
                         <a class="navbar-text" href="<?= e(url('/categories')) ?>">Catégories</a>
+                        <a class="navbar-text" href="<?= e(url('/produits')) ?>">Produits</a>
                     <?php endif; ?>
                 </nav>
             <?php elseif (($currentUser['role'] ?? null) === 'admin'): ?>
