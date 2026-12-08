@@ -7,6 +7,9 @@ require_once __DIR__ . '/../repositories/ProductRepository.php';
 require_once __DIR__ . '/../services/ProductValidator.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/CatalogController.php';
+require_once __DIR__ . '/../repositories/OrderRepository.php';
+require_once __DIR__ . '/../services/OrderValidator.php';
+require_once __DIR__ . '/../controllers/OrderController.php';
 
 Flight::route('GET /categories', [CategoryController::class, 'index']);
 Flight::route('POST /categories', [CategoryController::class, 'create']);
@@ -23,3 +26,7 @@ Flight::route('GET /produits/@id/archiver', [ProductController::class, 'confirmA
 Flight::route('POST /produits/@id/archiver', [ProductController::class, 'archive']);
 
 Flight::route('GET /catalogue/@id', [CatalogController::class, 'show']);
+
+Flight::route('GET /commandes/nouvelle', [OrderController::class, 'new']);
+Flight::route('POST /commandes', [OrderController::class, 'create']);
+Flight::route('GET /commandes/@id', [OrderController::class, 'show']);

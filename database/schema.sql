@@ -46,6 +46,7 @@ CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    idempotency_key TEXT,
     status TEXT NOT NULL DEFAULT 'en_cours' CHECK (status IN ('en_cours', 'servie', 'annulee')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT,
@@ -79,6 +80,7 @@ CREATE INDEX idx_products_category ON products(category_id);
 CREATE INDEX idx_orders_customer ON orders(customer_id);
 CREATE INDEX idx_orders_user ON orders(user_id);
 CREATE INDEX idx_orders_status_date ON orders(status, created_at);
+CREATE UNIQUE INDEX idx_orders_idempotency_key ON orders(idempotency_key);
 CREATE INDEX idx_order_lines_product ON order_lines(product_id);
 
 COMMIT;
