@@ -338,6 +338,88 @@ class OrderController
         );
     }
 
+    public static function confirmCancel(string $id): void
+    {
+        if (!Garde::verifier(['manager'])) {
+            Flight::halt(403, 'Seul un gestionnaire peut annuler une commande.');
+            return;
+        }
+
+        $orderId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $repository = new OrderRepository(Flight::db());
+        $order = $orderId === false ? null : $repository->findById($orderId);
+
+        if ($order === null) {
+            Flight::halt(404, 'Commande introuvable.');
+            return;
+        }
+        if ($order['status'] !== 'en_cours') {
+            Flight::halt(409, 'Seule une commande en cours peut être annulée.');
+            return;
+        }
+
+        page('commandes/cancel', [
+            'order' => $order,
+            'returnQuery' => self::returnQuery(Flight::request()->query->retour),
+        ], 'Annuler la commande #' . $order['id'], [
+            ['label' => 'Commandes', 'url' => '/commandes'],
+            ['label' => 'Commande #' . $order['id'], 'url' => self::detailUrl(
+                (int) $order['id'],
+                self::returnQuery(Flight::request()->query->retour)
+            )],
+            ['label' => 'Annuler'],
+        ]);
+    }
+
+    public static function cancel(string $id): void
+    {
+        if (!Garde::verifier(['manager'])) {
+            Flight::halt(403, 'Seul un gestionnaire peut annuler une commande.');
+            return;
+        }
+        if (!self::hasValidCsrf()) {
+            Flight::halt(403, 'Rechargez le formulaire, puis réessayez.');
+            return;
+        }
+
+        $orderId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $repository = new OrderRepository(Flight::db());
+        $order = $orderId === false ? null : $repository->findById($orderId);
+        if ($order === null) {
+            Flight::halt(404, 'Commande introuvable.');
+            return;
+        }
+        if ($order['status'] !== 'en_cours') {
+            Flight::halt(409, 'Seule une commande en cours peut être annulée.');
+            return;
+        }
+
+        $reason = Flight::request()->data->cancellation_reason;
+        $reason = is_string($reason) ? trim($reason) : '';
+        if ($reason === '' || mb_strlen($reason) > 500) {
+            Flash::add('error', 'Saisissez un motif d’annulation de 1 à 500 caractères.');
+            Flight::redirect(self::cancelUrl(
+                (int) $order['id'],
+                self::returnQuery(Flight::request()->query->retour)
+            ), 303);
+            return;
+        }
+
+        if (!$repository->cancel((int) $order['id'], $reason)) {
+            Flight::halt(409, 'La commande n’est plus en cours; elle ne peut pas être annulée.');
+            return;
+        }
+
+        Flash::add('success', 'La commande a été annulée et archivée. Son historique est conservé.');
+        Flight::redirect(
+            self::detailUrl(
+                (int) $order['id'],
+                self::returnQuery(Flight::request()->query->retour)
+            ),
+            303
+        );
+    }
+
     private static function editFormKey(int $orderId): string
     {
         return self::EDIT_FORM_SESSION_PREFIX . $orderId;
@@ -382,6 +464,13 @@ class OrderController
         $query = $returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery]);
 
         return url('/commandes/' . $orderId . $query);
+    }
+
+    private static function cancelUrl(int $orderId, string $returnQuery): string
+    {
+        $query = $returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery]);
+
+        return url('/commandes/' . $orderId . '/annuler' . $query);
     }
 
     private static function validateSelections(array &$result, OrderRepository $repository): void
