@@ -57,4 +57,71 @@ class UserRepository {
 
         return $user === false ? null : $user;
     }
+
+    public function findForAdmin(string $search, string $role, ?int $active): array
+    {
+        $conditions = [];
+        $params = [];
+
+        if ($search !== '') {
+            $conditions[] = "instr(lower(nom || ' ' || prenom || ' ' || email), lower(:search)) > 0";
+            $params['search'] = $search;
+        }
+
+        if ($role !== '') {
+            $conditions[] = 'role = :role';
+            $params['role'] = $role;
+        }
+
+        if ($active !== null) {
+            $conditions[] = 'actif = :active';
+            $params['active'] = $active;
+        }
+
+        $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
+
+        $statement = $this->pdo->prepare(
+            "SELECT id, nom, prenom, email, role, actif
+            FROM users
+            $where
+            ORDER BY nom COLLATE NOCASE, prenom COLLATE NOCASE, id"
+        );
+        $statement->execute($params);
+
+        return $statement->fetchAll();
+    }
+
+    public function updateAccess(int $id, int $actorId, ?string $role, ?int $active): bool
+    {
+        $statement = $this->pdo->prepare(
+            "UPDATE users
+            SET role = COALESCE(:role, role),
+                actif = COALESCE(:active, actif)
+            WHERE id = :id
+            AND EXISTS (
+                SELECT 1 FROM users AS actor
+                WHERE actor.id = :actor_id AND actor.role = 'admin' AND actor.actif = 1
+            )
+            AND (id <> :actor_id OR COALESCE(:active, actif) = 1)
+            AND (
+                role <> 'admin'
+                OR actif = 0
+                OR (COALESCE(:role, role) = 'admin' AND COALESCE(:active, actif) = 1)
+                OR EXISTS (
+                    SELECT 1 FROM users AS other_admin
+                    WHERE other_admin.role = 'admin'
+                        AND other_admin.actif = 1
+                        AND other_admin.id <> :id
+                )
+            )"
+        );
+
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->bindValue(':actor_id', $actorId, PDO::PARAM_INT);
+        $statement->bindValue(':role', $role, $role === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':active', $active, $active === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->rowCount() === 1;
+    }
 }

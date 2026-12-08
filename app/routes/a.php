@@ -7,6 +7,7 @@ require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../repositories/CustomerRepository.php';
 require_once __DIR__ . '/../services/CustomerValidator.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
+require_once __DIR__ . '/../controllers/AdminController.php';
 
 Flight::route('GET /inscription', [AuthController::class, 'showRegister']);
 Flight::route('POST /inscription', [AuthController::class, 'postRegister']);
@@ -23,6 +24,13 @@ Flight::route('POST /clients/@id/modifier', [CustomerController::class, 'update'
 Flight::route('GET /clients/@id/supprimer', [CustomerController::class, 'confirmArchive']);
 Flight::route('POST /clients/@id/supprimer', [CustomerController::class, 'archive']);
 Flight::route('GET /clients/@id', [CustomerController::class, 'show']);
+
+Flight::route('GET /admin/utilisateurs', [AdminController::class, 'index']);
+Flight::route('POST /admin/utilisateurs/@id/role', [AdminController::class, 'changeRole']);
+Flight::route('POST /admin/utilisateurs/@id/activer', [AdminController::class, 'activate']);
+Flight::route('GET /admin/utilisateurs/@id/desactiver', [AdminController::class, 'confirmDeactivate']);
+Flight::route('POST /admin/utilisateurs/@id/desactiver', [AdminController::class, 'deactivate']);
+Flight::route('GET /admin/utilisateurs/@id', [AdminController::class, 'show']);
 
 Flight::route('GET /accueil', function () {
     if (!Garde::verifier()) {
