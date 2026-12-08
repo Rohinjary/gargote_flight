@@ -22,6 +22,30 @@ class OrderRepository
         )->fetchAll();
     }
 
+    public function productsForOrder(int $orderId): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT products.id, products.name, products.price, categories.name AS category,
+                    products.available, products.deleted_at
+             FROM products
+             JOIN categories ON categories.id = products.category_id
+             WHERE (
+                   (
+                       products.deleted_at IS NULL
+                       AND categories.deleted_at IS NULL
+                       AND products.available = 1
+                   )
+                   OR products.id IN (
+                       SELECT product_id FROM order_lines WHERE order_id = :order_id
+                   )
+               )
+             ORDER BY categories.name COLLATE NOCASE, products.name COLLATE NOCASE'
+        );
+        $statement->execute(['order_id' => $orderId]);
+
+        return $statement->fetchAll();
+    }
+
     public function paginate(
         string $search,
         string $status,
@@ -274,5 +298,139 @@ class OrderRepository
         $statement->execute(['order_id' => $orderId]);
 
         return $statement->fetchAll();
+    }
+
+    public function updateLines(int $orderId, array $lines): bool
+    {
+        $this->pdo->beginTransaction();
+
+        try {
+            $lock = $this->pdo->prepare(
+                "UPDATE orders
+                 SET updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id AND status = 'en_cours' AND deleted_at IS NULL"
+            );
+            $lock->execute(['id' => $orderId]);
+            if ($lock->rowCount() !== 1) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            $existingStatement = $this->pdo->prepare(
+                'SELECT product_id, product_name, unit_price
+                 FROM order_lines
+                 WHERE order_id = :order_id'
+            );
+            $existingStatement->execute(['order_id' => $orderId]);
+            $existingLines = [];
+            foreach ($existingStatement->fetchAll() as $line) {
+                $existingLines[(int) $line['product_id']] = [
+                    'product_name' => $line['product_name'],
+                    'unit_price' => (int) $line['unit_price'],
+                ];
+            }
+
+            $productStatement = $this->pdo->prepare(
+                'SELECT products.name, products.price
+                 FROM products
+                 JOIN categories ON categories.id = products.category_id
+                 WHERE products.id = :id
+                   AND products.available = 1
+                   AND products.deleted_at IS NULL
+                   AND categories.deleted_at IS NULL'
+            );
+            $resolvedLines = [];
+            $total = 0;
+            foreach ($lines as $line) {
+                $productId = $line['product_id'];
+
+                if (array_key_exists($productId, $existingLines)) {
+                    $productName = $existingLines[$productId]['product_name'];
+                    $unitPrice = $existingLines[$productId]['unit_price'];
+                } else {
+                    $productStatement->execute(['id' => $productId]);
+                    $product = $productStatement->fetch();
+                    if ($product === false) {
+                        throw new DomainException('Un nouveau produit sélectionné est indisponible ou introuvable.');
+                    }
+                    $productName = $product['name'];
+                    $unitPrice = (int) $product['price'];
+                }
+
+                if ($line['quantity'] > intdiv(PHP_INT_MAX, $unitPrice)) {
+                    throw new DomainException('Le montant de cette ligne dépasse la limite autorisée.');
+                }
+                $subtotal = $line['quantity'] * $unitPrice;
+                if ($total > PHP_INT_MAX - $subtotal) {
+                    throw new DomainException('Le montant total dépasse la limite autorisée.');
+                }
+                $total += $subtotal;
+
+                $resolvedLines[] = [
+                    'product_id' => $productId,
+                    'product_name' => $productName,
+                    'quantity' => $line['quantity'],
+                    'unit_price' => $unitPrice,
+                ];
+            }
+
+            $deleteStatement = $this->pdo->prepare(
+                'DELETE FROM order_lines WHERE order_id = :order_id'
+            );
+            $deleteStatement->execute(['order_id' => $orderId]);
+
+            $insertStatement = $this->pdo->prepare(
+                'INSERT INTO order_lines
+                    (order_id, product_id, product_name, quantity, unit_price)
+                 VALUES
+                    (:order_id, :product_id, :product_name, :quantity, :unit_price)'
+            );
+            foreach ($resolvedLines as $line) {
+                $insertStatement->execute([
+                    'order_id' => $orderId,
+                    'product_id' => $line['product_id'],
+                    'product_name' => $line['product_name'],
+                    'quantity' => $line['quantity'],
+                    'unit_price' => $line['unit_price'],
+                ]);
+            }
+
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function findProductForHistoricalLine(int $productId): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT name FROM products WHERE id = :id'
+        );
+        $statement->execute(['id' => $productId]);
+        $name = $statement->fetchColumn();
+
+        return $name === false ? null : ['name' => $name];
+    }
+
+    public function serve(int $orderId): bool
+    {
+        $statement = $this->pdo->prepare(
+            "UPDATE orders
+             SET status = 'servie',
+                 served_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id
+               AND status = 'en_cours'
+               AND deleted_at IS NULL
+               AND created_at <= CURRENT_TIMESTAMP"
+        );
+        $statement->execute(['id' => $orderId]);
+
+        return $statement->rowCount() === 1;
     }
 }

@@ -30,4 +30,7 @@ Flight::route('GET /catalogue/@id', [CatalogController::class, 'show']);
 Flight::route('GET /commandes/nouvelle', [OrderController::class, 'new']);
 Flight::route('POST /commandes', [OrderController::class, 'create']);
 Flight::route('GET /commandes', [OrderController::class, 'index']);
+Flight::route('GET /commandes/@id/modifier', [OrderController::class, 'edit']);
+Flight::route('POST /commandes/@id/modifier', [OrderController::class, 'update']);
+Flight::route('POST /commandes/@id/servir', [OrderController::class, 'serve']);
 Flight::route('GET /commandes/@id', [OrderController::class, 'show']);

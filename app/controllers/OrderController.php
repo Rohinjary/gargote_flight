@@ -5,6 +5,7 @@ class OrderController
 {
     private const IDEMPOTENCY_SESSION_KEY = 'order_idempotency_tokens';
     private const FORM_SESSION_KEY = 'order_create_form';
+    private const EDIT_FORM_SESSION_PREFIX = 'order_edit_form_';
     private const MAX_IDEMPOTENCY_TOKENS = 20;
 
     public static function index(): void
@@ -196,11 +197,150 @@ class OrderController
         page('commandes/show', [
             'order' => $order,
             'lines' => $repository->findLines($orderId),
+            'returnQuery' => self::returnQuery(Flight::request()->query->retour),
             'returnUrl' => self::returnUrl(Flight::request()->query->retour),
         ], 'Commande #' . $orderId, [
             ['label' => 'Commandes', 'url' => self::returnUrl(Flight::request()->query->retour)],
             ['label' => 'Commande #' . $orderId],
         ]);
+    }
+
+    public static function edit(string $id): void
+    {
+        if (!Garde::verifier(['user', 'manager'])) {
+            Flight::halt(403, 'Vous devez être connecté pour modifier une commande.');
+            return;
+        }
+
+        $orderId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $repository = new OrderRepository(Flight::db());
+        $order = $orderId === false ? null : $repository->findById($orderId);
+
+        if ($order === null) {
+            Flight::halt(404, 'Commande introuvable.');
+            return;
+        }
+        if ($order['status'] !== 'en_cours') {
+            Flight::halt(409, 'Seules les commandes en cours peuvent être modifiées.');
+            return;
+        }
+
+        $orderId = (int) $order['id'];
+        $formKey = self::editFormKey($orderId);
+        $form = $_SESSION[$formKey] ?? [];
+        unset($_SESSION[$formKey]);
+
+        $lines = $repository->findLines($orderId);
+        page('commandes/edit', [
+            'order' => $order,
+            'lines' => $lines,
+            'products' => $repository->productsForOrder($orderId),
+            'values' => $form['values'] ?? [],
+            'errors' => $form['errors'] ?? [],
+            'returnQuery' => self::returnQuery(Flight::request()->query->retour),
+        ], 'Modifier la commande #' . $order['id'], [
+            ['label' => 'Commandes', 'url' => '/commandes'],
+            ['label' => 'Commande #' . $order['id'], 'url' => '/commandes/' . (int) $order['id']],
+            ['label' => 'Modifier'],
+        ]);
+    }
+
+    public static function update(string $id): void
+    {
+        if (!Garde::verifier(['user', 'manager'])) {
+            Flight::halt(403, 'Vous devez être connecté pour modifier une commande.');
+            return;
+        }
+        if (!self::hasValidCsrf()) {
+            Flight::halt(403, 'Rechargez le formulaire, puis réessayez.');
+            return;
+        }
+
+        $orderId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $repository = new OrderRepository(Flight::db());
+        $order = $orderId === false ? null : $repository->findById($orderId);
+        if ($order === null) {
+            Flight::halt(404, 'Commande introuvable.');
+            return;
+        }
+        if ($order['status'] !== 'en_cours') {
+            Flight::halt(409, 'Seules les commandes en cours peuvent être modifiées.');
+            return;
+        }
+
+        $data = Flight::request()->data;
+        $result = OrderValidator::validateLines($data->product_id, $data->quantity);
+        if ($result['errors'] !== []) {
+            $_SESSION[self::editFormKey((int) $order['id'])] = $result;
+            Flash::add('error', 'Corrigez les lignes signalées.');
+            $returnQuery = self::returnQuery(Flight::request()->query->retour);
+            $query = $returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery]);
+            Flight::redirect(url('/commandes/' . (int) $order['id'] . '/modifier' . $query), 303);
+            return;
+        }
+
+        try {
+            if (!$repository->updateLines((int) $order['id'], $result['lines'])) {
+                Flight::halt(409, 'La commande n’est plus en cours; elle ne peut pas être modifiée.');
+                return;
+            }
+        } catch (DomainException $exception) {
+            $_SESSION[self::editFormKey((int) $order['id'])] = [
+                'values' => $result['values'],
+                'errors' => ['lines' => $exception->getMessage()],
+            ];
+            Flash::add('error', $exception->getMessage());
+            $returnQuery = self::returnQuery(Flight::request()->query->retour);
+            $query = $returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery]);
+            Flight::redirect(url('/commandes/' . (int) $order['id'] . '/modifier' . $query), 303);
+            return;
+        }
+
+        Flash::add('success', 'La commande a été mise à jour. Les prix existants ont été conservés.');
+        Flight::redirect(
+            self::detailUrl((int) $order['id'], self::returnQuery(Flight::request()->query->retour)),
+            303
+        );
+    }
+
+    public static function serve(string $id): void
+    {
+        if (!Garde::verifier(['user', 'manager'])) {
+            Flight::halt(403, 'Vous devez être connecté pour servir une commande.');
+            return;
+        }
+        if (!self::hasValidCsrf()) {
+            Flight::halt(403, 'Rechargez la page, puis réessayez.');
+            return;
+        }
+
+        $orderId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($orderId === false) {
+            Flight::halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        $repository = new OrderRepository(Flight::db());
+        $order = $repository->findById($orderId);
+        if ($order === null) {
+            Flight::halt(404, 'Commande introuvable.');
+            return;
+        }
+        if ($order['status'] !== 'en_cours' || !$repository->serve($orderId)) {
+            Flight::halt(409, 'Seule une commande en cours peut être servie.');
+            return;
+        }
+
+        Flash::add('success', 'La commande a été marquée comme servie.');
+        Flight::redirect(
+            self::detailUrl($orderId, self::returnQuery(Flight::request()->query->retour)),
+            303
+        );
+    }
+
+    private static function editFormKey(int $orderId): string
+    {
+        return self::EDIT_FORM_SESSION_PREFIX . $orderId;
     }
 
     private static function validDate(mixed $value): string
@@ -219,15 +359,29 @@ class OrderController
 
     private static function returnUrl(mixed $returnQuery): string
     {
+        $query = self::returnQuery($returnQuery);
+
+        return url('/commandes' . ($query === '' ? '' : '?' . $query));
+    }
+
+    private static function returnQuery(mixed $returnQuery): string
+    {
         if (!is_string($returnQuery) || $returnQuery === '') {
-            return url('/commandes');
+            return '';
         }
 
         parse_str($returnQuery, $params);
         $allowed = ['q', 'etat', 'du', 'au', 'page'];
         $filters = array_intersect_key($params, array_flip($allowed));
 
-        return url('/commandes' . ($filters === [] ? '' : '?' . http_build_query($filters)));
+        return http_build_query($filters);
+    }
+
+    private static function detailUrl(int $orderId, string $returnQuery): string
+    {
+        $query = $returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery]);
+
+        return url('/commandes/' . $orderId . $query);
     }
 
     private static function validateSelections(array &$result, OrderRepository $repository): void

@@ -25,6 +25,23 @@ class OrderValidator
             $errors['customer_phone'] = 'Saisissez de 8 à 15 chiffres, avec un + initial si nécessaire.';
         }
 
+        $lineResult = self::validateLines($productIds, $quantities);
+        $errors += $lineResult['errors'];
+
+        return [
+            'values' => [
+                'customer_name' => $normalizedCustomerName,
+                'customer_phone' => $phone,
+                'normalized_customer_phone' => $normalizedCustomerPhone,
+            ] + $lineResult['values'],
+            'errors' => $errors,
+            'lines' => $lineResult['lines'],
+        ];
+    }
+
+    public static function validateLines(mixed $productIds, mixed $quantities): array
+    {
+        $errors = [];
         $productIds = is_array($productIds) ? array_values($productIds) : [];
         $quantities = is_array($quantities) ? array_values($quantities) : [];
         $lines = [];
@@ -75,9 +92,6 @@ class OrderValidator
 
         return [
             'values' => [
-                'customer_name' => $normalizedCustomerName,
-                'customer_phone' => $phone,
-                'normalized_customer_phone' => $normalizedCustomerPhone,
                 'product_ids' => $productIds,
                 'quantities' => $quantities,
             ],
