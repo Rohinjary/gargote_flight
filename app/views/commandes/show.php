@@ -6,8 +6,22 @@
             <?= e($order['customer_name']) ?>
         </a>
     </p>
-    <p>Créée le <?= e($order['created_at']) ?> · État : <?= e($order['status']) ?></p>
+    <p>
+        Créée le <?= e($order['created_at']) ?> · État :
+        <?= e(match ($order['status']) {
+            'en_cours' => 'En cours',
+            'servie' => 'Servie',
+            'annulee' => 'Annulée',
+            default => $order['status'],
+        }) ?>
+    </p>
     <p>Enregistrée par <?= e($order['user_prenom'] . ' ' . $order['user_nom']) ?></p>
+    <?php if ($order['status'] === 'annulee'): ?>
+        <div class="alert alert-warning">
+            <p><strong>Motif de l’annulation :</strong> <?= e($order['cancellation_reason']) ?></p>
+            <p>Cette commande est archivée; son historique est conservé.</p>
+        </div>
+    <?php endif; ?>
 
     <?php if ($order['status'] === 'en_cours'): ?>
         <p>
@@ -15,6 +29,16 @@
                 Modifier
             </a>
         </p>
+        <?php if ((Auth::user()['role'] ?? null) === 'manager'): ?>
+            <p>
+                <a
+                    class="btn btn-danger"
+                    href="<?= e(url('/commandes/' . (int) $order['id'] . '/annuler' . ($returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery])))) ?>"
+                >
+                    Annuler / archiver
+                </a>
+            </p>
+        <?php endif; ?>
     <?php endif; ?>
 
     <?php if ($lines === []): ?>

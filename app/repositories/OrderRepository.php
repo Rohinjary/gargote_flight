@@ -269,6 +269,7 @@ class OrderRepository
     {
         $statement = $this->pdo->prepare(
             'SELECT orders.id, orders.status, orders.created_at,
+                    orders.cancelled_at, orders.cancellation_reason, orders.deleted_at,
                     customers.id AS customer_id, customers.name AS customer_name,
                     users.id AS user_id, users.nom AS user_nom, users.prenom AS user_prenom,
                     COALESCE(SUM(order_lines.quantity * order_lines.unit_price), 0) AS total
@@ -276,8 +277,9 @@ class OrderRepository
              JOIN customers ON customers.id = orders.customer_id
              JOIN users ON users.id = orders.user_id
              LEFT JOIN order_lines ON order_lines.order_id = orders.id
-             WHERE orders.id = :id AND orders.deleted_at IS NULL
+             WHERE orders.id = :id
              GROUP BY orders.id, orders.status, orders.created_at,
+                      orders.cancelled_at, orders.cancellation_reason, orders.deleted_at,
                       customers.id, customers.name, users.id, users.nom, users.prenom'
         );
         $statement->execute(['id' => $id]);
@@ -430,6 +432,28 @@ class OrderRepository
                AND created_at <= CURRENT_TIMESTAMP"
         );
         $statement->execute(['id' => $orderId]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function cancel(int $orderId, string $reason): bool
+    {
+        $statement = $this->pdo->prepare(
+            "UPDATE orders
+             SET status = 'annulee',
+                 cancelled_at = CURRENT_TIMESTAMP,
+                 cancellation_reason = :reason,
+                 deleted_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id
+               AND status = 'en_cours'
+               AND deleted_at IS NULL
+               AND created_at <= CURRENT_TIMESTAMP"
+        );
+        $statement->execute([
+            'id' => $orderId,
+            'reason' => $reason,
+        ]);
 
         return $statement->rowCount() === 1;
     }
