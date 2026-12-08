@@ -9,6 +9,14 @@
     <p>Créée le <?= e($order['created_at']) ?> · État : <?= e($order['status']) ?></p>
     <p>Enregistrée par <?= e($order['user_prenom'] . ' ' . $order['user_nom']) ?></p>
 
+    <?php if ($order['status'] === 'en_cours'): ?>
+        <p>
+            <a class="btn btn-default" href="<?= e(url('/commandes/' . (int) $order['id'] . '/modifier' . ($returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery])))) ?>">
+                Modifier
+            </a>
+        </p>
+    <?php endif; ?>
+
     <?php if ($lines === []): ?>
         <p>Cette commande ne contient aucune ligne.</p>
     <?php else: ?>
@@ -40,6 +48,13 @@
                 </tfoot>
             </table>
         </div>
+    <?php endif; ?>
+
+    <?php if ($order['status'] === 'en_cours'): ?>
+        <form method="post" action="<?= e(url('/commandes/' . (int) $order['id'] . '/servir' . ($returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery])))) ?>">
+            <?= Csrf::field() ?>
+            <button class="btn btn-success" type="submit">Marquer comme servie</button>
+        </form>
     <?php endif; ?>
 
     <a class="btn btn-link" href="<?= e($returnUrl) ?>">Retour aux commandes</a>
