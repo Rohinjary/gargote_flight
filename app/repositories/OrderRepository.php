@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 class OrderRepository
 {
+    private const PER_PAGE = 10;
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -18,6 +20,85 @@ class OrderRepository
                AND categories.deleted_at IS NULL
              ORDER BY categories.name COLLATE NOCASE, products.name COLLATE NOCASE'
         )->fetchAll();
+    }
+
+    public function paginate(
+        string $search,
+        string $status,
+        string $dateFrom,
+        string $dateTo,
+        int $page
+    ): array {
+        $conditions = ['orders.deleted_at IS NULL'];
+        $params = [];
+
+        if ($search !== '') {
+            if (ctype_digit($search)) {
+                $conditions[] = '(CAST(orders.id AS TEXT) = :order_id
+                    OR instr(lower(customers.name), lower(:customer_search)) > 0
+                    OR instr(replace(COALESCE(customers.phone, \'\'), \' \', \'\'), :phone_search) > 0)';
+                $params['order_id'] = $search;
+                $params['customer_search'] = $search;
+                $params['phone_search'] = preg_replace('/\s+/', '', $search);
+            } else {
+                $conditions[] = '(instr(lower(customers.name), lower(:customer_search)) > 0
+                    OR instr(replace(COALESCE(customers.phone, \'\'), \' \', \'\'), :phone_search) > 0)';
+                $params['customer_search'] = $search;
+                $params['phone_search'] = preg_replace('/\s+/', '', $search);
+            }
+        }
+
+        if ($status !== 'tous') {
+            $conditions[] = 'orders.status = :status';
+            $params['status'] = $status;
+        }
+
+        if ($dateFrom !== '') {
+            $conditions[] = 'date(orders.created_at) >= :date_from';
+            $params['date_from'] = $dateFrom;
+        }
+
+        if ($dateTo !== '') {
+            $conditions[] = 'date(orders.created_at) <= :date_to';
+            $params['date_to'] = $dateTo;
+        }
+
+        $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
+        $from = 'FROM orders JOIN customers ON customers.id = orders.customer_id';
+
+        $count = $this->pdo->prepare("SELECT COUNT(*) $from $where");
+        $count->execute($params);
+        $total = (int) $count->fetchColumn();
+        $pages = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min(max(1, $page), $pages);
+
+        $statement = $this->pdo->prepare(
+            "SELECT orders.id, orders.status, orders.created_at,
+                    customers.name AS customer_name,
+                    COALESCE((
+                        SELECT SUM(order_lines.quantity * order_lines.unit_price)
+                        FROM order_lines
+                        WHERE order_lines.order_id = orders.id
+                    ), 0) AS total
+             $from
+             $where
+             ORDER BY orders.created_at DESC, orders.id DESC
+             LIMIT :limit OFFSET :offset"
+        );
+
+        foreach ($params as $key => $value) {
+            $statement->bindValue(':' . $key, $value, PDO::PARAM_STR);
+        }
+        $statement->bindValue(':limit', self::PER_PAGE, PDO::PARAM_INT);
+        $statement->bindValue(':offset', ($page - 1) * self::PER_PAGE, PDO::PARAM_INT);
+        $statement->execute();
+
+        return [
+            'orders' => $statement->fetchAll(),
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+        ];
     }
 
     /**
@@ -171,7 +252,7 @@ class OrderRepository
              JOIN customers ON customers.id = orders.customer_id
              JOIN users ON users.id = orders.user_id
              LEFT JOIN order_lines ON order_lines.order_id = orders.id
-             WHERE orders.id = :id
+             WHERE orders.id = :id AND orders.deleted_at IS NULL
              GROUP BY orders.id, orders.status, orders.created_at,
                       customers.id, customers.name, users.id, users.nom, users.prenom'
         );

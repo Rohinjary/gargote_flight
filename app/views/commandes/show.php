@@ -42,5 +42,6 @@
         </div>
     <?php endif; ?>
 
+    <a class="btn btn-link" href="<?= e($returnUrl) ?>">Retour aux commandes</a>
     <a class="btn btn-link" href="<?= e(url('/commandes/nouvelle')) ?>">Créer une autre commande</a>
 </section>
