@@ -18,6 +18,10 @@
                     <a class="navbar-text" href="<?= e(url('/catalogue')) ?>">Catalogue</a>
                     <a class="navbar-text" href="<?= e(url('/clients')) ?>">Clients</a>
                 </nav>
+            <?php elseif (($currentUser['role'] ?? null) === 'admin'): ?>
+                <nav aria-label="Navigation principale">
+                    <a class="navbar-text" href="<?= e(url('/admin/utilisateurs')) ?>">Utilisateurs</a>
+                </nav>
             <?php endif; ?>
 
             <?php if ($currentUser !== null): ?>
