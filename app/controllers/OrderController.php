@@ -7,6 +7,45 @@ class OrderController
     private const FORM_SESSION_KEY = 'order_create_form';
     private const MAX_IDEMPOTENCY_TOKENS = 20;
 
+    public static function index(): void
+    {
+        if (!Garde::verifier(['user', 'manager'])) {
+            Flight::halt(403, 'Vous devez être connecté pour consulter les commandes.');
+            return;
+        }
+
+        $query = Flight::request()->query;
+        $search = is_string($query->q) ? trim($query->q) : '';
+        $status = in_array($query->etat, ['en_cours', 'servie', 'annulee'], true)
+            ? $query->etat
+            : 'tous';
+        $dateFrom = self::validDate($query->du);
+        $dateTo = self::validDate($query->au);
+        $requestedPage = is_string($query->page)
+            ? filter_var($query->page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
+
+        if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        }
+
+        $filters = [
+            'q' => $search,
+            'etat' => $status,
+            'du' => $dateFrom,
+            'au' => $dateTo,
+        ];
+        $result = (new OrderRepository(Flight::db()))->paginate(
+            $search,
+            $status,
+            $dateFrom,
+            $dateTo,
+            $requestedPage === false ? 1 : $requestedPage
+        );
+
+        page('commandes/index', $result + ['filters' => $filters], 'Commandes');
+    }
+
     public static function new(): void
     {
         if (!Garde::verifier(['user', 'manager'])) {
@@ -157,10 +196,38 @@ class OrderController
         page('commandes/show', [
             'order' => $order,
             'lines' => $repository->findLines($orderId),
+            'returnUrl' => self::returnUrl(Flight::request()->query->retour),
         ], 'Commande #' . $orderId, [
-            ['label' => 'Nouvelle commande', 'url' => '/commandes/nouvelle'],
+            ['label' => 'Commandes', 'url' => self::returnUrl(Flight::request()->query->retour)],
             ['label' => 'Commande #' . $orderId],
         ]);
+    }
+
+    private static function validDate(mixed $value): string
+    {
+        if (
+            !is_string($value)
+            || !preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value)
+        ) {
+            return '';
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $value));
+
+        return checkdate($month, $day, $year) ? $value : '';
+    }
+
+    private static function returnUrl(mixed $returnQuery): string
+    {
+        if (!is_string($returnQuery) || $returnQuery === '') {
+            return url('/commandes');
+        }
+
+        parse_str($returnQuery, $params);
+        $allowed = ['q', 'etat', 'du', 'au', 'page'];
+        $filters = array_intersect_key($params, array_flip($allowed));
+
+        return url('/commandes' . ($filters === [] ? '' : '?' . http_build_query($filters)));
     }
 
     private static function validateSelections(array &$result, OrderRepository $repository): void

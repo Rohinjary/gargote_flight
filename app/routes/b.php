@@ -29,4 +29,5 @@ Flight::route('GET /catalogue/@id', [CatalogController::class, 'show']);
 
 Flight::route('GET /commandes/nouvelle', [OrderController::class, 'new']);
 Flight::route('POST /commandes', [OrderController::class, 'create']);
+Flight::route('GET /commandes', [OrderController::class, 'index']);
 Flight::route('GET /commandes/@id', [OrderController::class, 'show']);

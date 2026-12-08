@@ -17,6 +17,7 @@
                 <nav aria-label="Navigation principale">
                     <a class="navbar-text" href="<?= e(url('/catalogue')) ?>">Catalogue</a>
                     <a class="navbar-text" href="<?= e(url('/clients')) ?>">Clients</a>
+                    <a class="navbar-text" href="<?= e(url('/commandes')) ?>">Commandes</a>
                     <a class="navbar-text" href="<?= e(url('/commandes/nouvelle')) ?>">Nouvelle commande</a>
                     <?php if (($currentUser['role'] ?? null) === 'manager'): ?>
                         <a class="navbar-text" href="<?= e(url('/categories')) ?>">Catégories</a>
