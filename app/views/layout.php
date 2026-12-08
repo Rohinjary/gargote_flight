@@ -8,11 +8,19 @@
     <link rel="stylesheet" href="<?= e(url('/css/gargote.css')) ?>">
 </head>
 <body class="app-body">
+    <?php $currentUser = Auth::user(); ?>
     <header class="navbar app-header mb-4">
         <div class="container">
-            <a class="navbar-brand" href="<?= e(url(Auth::user() === null ? '/connexion' : '/accueil')) ?>">Gargote</a>
+            <a class="navbar-brand" href="<?= e(url($currentUser === null ? '/connexion' : '/accueil')) ?>">Gargote</a>
 
-            <?php if (Auth::user() !== null): ?>
+            <?php if (in_array($currentUser['role'] ?? null, ['user', 'manager'], true)): ?>
+                <nav aria-label="Navigation principale">
+                    <a class="navbar-text" href="<?= e(url('/catalogue')) ?>">Catalogue</a>
+                    <a class="navbar-text" href="<?= e(url('/clients')) ?>">Clients</a>
+                </nav>
+            <?php endif; ?>
+
+            <?php if ($currentUser !== null): ?>
                 <form class="navbar-form navbar-right" method="post" action="<?= e(url('/deconnexion')) ?>">
                     <?= Csrf::field() ?>
                     <button class="btn btn-default" type="submit">Se déconnecter</button>

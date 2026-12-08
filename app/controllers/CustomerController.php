@@ -81,24 +81,12 @@ class CustomerController
             return;
         }
 
-        $data = Flight::request()->data;
-        $token = $data->_csrf_token;
-
-        if (!Csrf::isValid(is_string($token) ? $token : null)) {
+        if (!self::hasValidCsrf()) {
             Flight::halt(403, 'Le formulaire a expiré ou son jeton est invalide. Rechargez la page et réessayez.');
             return;
         }
 
-        $name = $data->name;
-        $phone = $data->phone;
-        $result = CustomerValidator::validate(
-            is_string($name) ? $name : '',
-            is_string($phone) ? $phone : ''
-        );
-
-        if (is_array($phone)) {
-            $result['errors']['phone'] = 'Saisissez un seul numéro de téléphone.';
-        }
+        $result = self::validateForm();
 
         if ($result['errors'] !== []) {
             $_SESSION[self::FORM_SESSION_KEY] = [
@@ -116,5 +104,163 @@ class CustomerController
         unset($_SESSION[self::FORM_SESSION_KEY]);
         Flash::add('success', 'Le client a été ajouté.');
         Flight::redirect(url('/clients'), 303);
+    }
+
+    private static function validateForm(): array
+    {
+        $data = Flight::request()->data;
+        $name = $data->name;
+        $phone = $data->phone;
+        $result = CustomerValidator::validate(
+            is_string($name) ? $name : '',
+            is_string($phone) ? $phone : ''
+        );
+
+        if (is_array($phone)) {
+            $result['errors']['phone'] = 'Saisissez un seul numéro de téléphone.';
+        }
+
+        return $result;
+    }
+
+    private static function hasValidCsrf(): bool
+    {
+        $token = Flight::request()->data->_csrf_token;
+
+        return Csrf::isValid(is_string($token) ? $token : null);
+    }
+
+    private static function findActiveCustomer(CustomerRepository $repository, string $id): ?array
+    {
+        $customerId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $customer = $customerId === false ? null : $repository->findById($customerId);
+
+        if ($customer === null) {
+            Flight::halt(404, 'Client introuvable.');
+            return null;
+        }
+
+        if ($customer['deleted_at'] !== null) {
+            Flight::halt(409, 'Ce client est déjà archivé.');
+            return null;
+        }
+
+        return $customer;
+    }
+
+    public static function edit(string $id): void
+    {
+        if (!Garde::verifier(['user', 'manager'])) {
+            Flight::halt(403, 'Vous n’avez pas le droit de modifier ce client.');
+            return;
+        }
+
+        $repository = new CustomerRepository(Flight::db());
+        $customer = self::findActiveCustomer($repository, $id);
+
+        if ($customer === null) {
+            return;
+        }
+
+        $formKey = 'customer_edit_form_' . $customer['id'];
+        $form = $_SESSION[$formKey] ?? [];
+        unset($_SESSION[$formKey]);
+
+        page('clients/edit', [
+            'customer' => $customer,
+            'values' => $form['values'] ?? $customer,
+            'errors' => $form['errors'] ?? [],
+        ], 'Modifier le client');
+    }
+
+    public static function update(string $id): void
+    {
+        if (!Garde::verifier(['user', 'manager'])) {
+            Flight::halt(403, 'Vous n’avez pas le droit de modifier ce client.');
+            return;
+        }
+
+        if (!self::hasValidCsrf()) {
+            Flight::halt(403, 'Rechargez le formulaire, puis réessayez.');
+            return;
+        }
+
+        $repository = new CustomerRepository(Flight::db());
+        $customer = self::findActiveCustomer($repository, $id);
+
+        if ($customer === null) {
+            return;
+        }
+
+        $customerId = (int) $customer['id'];
+        $formKey = 'customer_edit_form_' . $customerId;
+        $path = '/clients/' . $customerId;
+        $result = self::validateForm();
+
+        if ($result['errors'] !== []) {
+            $_SESSION[$formKey] = [
+                'values' => $result['values'],
+                'errors' => $result['errors'],
+            ];
+
+            Flash::add('error', 'Corrigez les champs signalés.');
+            Flight::redirect(url($path . '/modifier'), 303);
+            return;
+        }
+
+        if (!$repository->update($customerId, $result['values']['name'], $result['phone'])) {
+            Flight::halt(409, 'Ce client ne peut plus être modifié.');
+            return;
+        }
+
+        unset($_SESSION[$formKey]);
+        Flash::add('success', 'Les informations du client ont été mises à jour.');
+        Flight::redirect(url($path), 303);
+    }
+
+    public static function confirmArchive(string $id): void
+    {
+        if (!Garde::verifier(['manager'])) {
+            Flight::halt(403, 'Seul un gestionnaire peut archiver un client.');
+            return;
+        }
+
+        $repository = new CustomerRepository(Flight::db());
+        $customer = self::findActiveCustomer($repository, $id);
+
+        if ($customer !== null) {
+            page('clients/archive', ['customer' => $customer], 'Archiver le client');
+        }
+    }
+
+    public static function archive(string $id): void
+    {
+        if (!Garde::verifier(['manager'])) {
+            Flight::halt(403, 'Seul un gestionnaire peut archiver un client.');
+            return;
+        }
+
+        if (!self::hasValidCsrf()) {
+            Flight::halt(403, 'Rechargez la page de confirmation, puis réessayez.');
+            return;
+        }
+
+        $repository = new CustomerRepository(Flight::db());
+        $customer = self::findActiveCustomer($repository, $id);
+
+        if ($customer === null) {
+            return;
+        }
+
+        $customerId = (int) $customer['id'];
+
+        if (!$repository->archive($customerId)) {
+            Flight::halt(409, 'Ce client est déjà archivé.');
+            return;
+        }
+
+        unset($_SESSION['customer_edit_form_' . $customerId]);
+        Flash::add('success', 'Le client a été archivé. Ses commandes restent dans son historique.');
+        Flight::redirect(url('/clients/' . $customerId), 303);
     }
 }

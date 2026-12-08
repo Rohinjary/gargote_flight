@@ -8,6 +8,18 @@
     <dd><?= $customer['deleted_at'] === null ? 'Actif' : 'Archivé' ?></dd>
 </dl>
 
+<?php if ($customer['deleted_at'] === null): ?>
+    <?php $customerPath = '/clients/' . (int) $customer['id']; ?>
+
+    <div class="mb-4">
+        <a class="btn btn-default" href="<?= e(url($customerPath . '/modifier')) ?>">Modifier</a>
+
+        <?php if ((Auth::user()['role'] ?? null) === 'manager'): ?>
+            <a class="btn btn-link" href="<?= e(url($customerPath . '/supprimer')) ?>">Archiver</a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+
 <section aria-labelledby="customer-orders-title">
     <h2 id="customer-orders-title" class="h4">Commandes du client</h2>
 
