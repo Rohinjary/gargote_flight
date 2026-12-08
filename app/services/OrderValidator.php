@@ -3,13 +3,26 @@ declare(strict_types=1);
 
 class OrderValidator
 {
-    public static function validate(mixed $customerId, mixed $productIds, mixed $quantities): array
+    public static function validate(
+        mixed $customerName,
+        mixed $customerPhone,
+        mixed $productIds,
+        mixed $quantities
+    ): array
     {
         $errors = [];
-        $normalizedCustomerId = self::positiveInteger($customerId);
+        $normalizedCustomerName = is_string($customerName) ? trim($customerName) : '';
+        $phone = is_string($customerPhone) ? trim($customerPhone) : '';
+        $normalizedCustomerPhone = preg_replace('/\s+/', '', $phone);
 
-        if ($normalizedCustomerId === null) {
-            $errors['customer_id'] = 'Sélectionnez un client valide.';
+        if ($normalizedCustomerName === '') {
+            $errors['customer_name'] = 'Saisissez le nom du client.';
+        }
+
+        if ($normalizedCustomerPhone === '') {
+            $errors['customer_phone'] = 'Saisissez le numéro de téléphone du client.';
+        } elseif (!preg_match('/\A\+?[0-9]{8,15}\z/', $normalizedCustomerPhone)) {
+            $errors['customer_phone'] = 'Saisissez de 8 à 15 chiffres, avec un + initial si nécessaire.';
         }
 
         $productIds = is_array($productIds) ? array_values($productIds) : [];
@@ -62,7 +75,9 @@ class OrderValidator
 
         return [
             'values' => [
-                'customer_id' => $normalizedCustomerId,
+                'customer_name' => $normalizedCustomerName,
+                'customer_phone' => $phone,
+                'normalized_customer_phone' => $normalizedCustomerPhone,
                 'product_ids' => $productIds,
                 'quantities' => $quantities,
             ],

@@ -7,16 +7,6 @@ class OrderRepository
     {
     }
 
-    public function customers(): array
-    {
-        return $this->pdo->query(
-            'SELECT id, name
-             FROM customers
-             WHERE deleted_at IS NULL
-             ORDER BY name COLLATE NOCASE'
-        )->fetchAll();
-    }
-
     public function availableProducts(): array
     {
         return $this->pdo->query(
@@ -33,8 +23,13 @@ class OrderRepository
     /**
      * @param array<int, array{product_id: int, quantity: int, form_index?: int}> $lines
      */
-    public function create(int $customerId, int $userId, string $idempotencyKey, array $lines): int
-    {
+    public function create(
+        string $customerName,
+        string $customerPhone,
+        int $userId,
+        string $idempotencyKey,
+        array $lines
+    ): int {
         $this->pdo->beginTransaction();
 
         try {
@@ -44,14 +39,7 @@ class OrderRepository
                 return $existingOrderId;
             }
 
-            $customerStatement = $this->pdo->prepare(
-                'SELECT 1 FROM customers WHERE id = :id AND deleted_at IS NULL'
-            );
-            $customerStatement->execute(['id' => $customerId]);
-
-            if ($customerStatement->fetchColumn() === false) {
-                throw new DomainException('Le client sélectionné est introuvable ou archivé.');
-            }
+            $customerId = $this->findOrCreateCustomer($customerName, $customerPhone);
 
             $productStatement = $this->pdo->prepare(
                 'SELECT products.name, products.price
@@ -136,6 +124,29 @@ class OrderRepository
 
             throw $exception;
         }
+    }
+
+    private function findOrCreateCustomer(string $name, string $phone): int
+    {
+        $customers = $this->pdo->query(
+            'SELECT id, phone FROM customers
+             WHERE deleted_at IS NULL AND phone IS NOT NULL
+             ORDER BY id'
+        )->fetchAll();
+
+        foreach ($customers as $customer) {
+            $existingPhone = preg_replace('/\s+/', '', (string) $customer['phone']);
+            if ($existingPhone === $phone) {
+                return (int) $customer['id'];
+            }
+        }
+
+        $statement = $this->pdo->prepare(
+            'INSERT INTO customers (name, phone) VALUES (:name, :phone)'
+        );
+        $statement->execute(['name' => $name, 'phone' => $phone]);
+
+        return (int) $this->pdo->lastInsertId();
     }
 
     public function findByIdempotencyKey(string $idempotencyKey): ?int

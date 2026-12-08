@@ -37,7 +37,6 @@ class OrderController
 
         $repository = new OrderRepository(Flight::db());
         page('commandes/form', [
-            'customers' => $repository->customers(),
             'products' => $repository->availableProducts(),
             'values' => $form['values'] ?? [],
             'errors' => $form['errors'] ?? [],
@@ -86,7 +85,8 @@ class OrderController
         }
 
         $result = OrderValidator::validate(
-            $data->customer_id,
+            $data->customer_name,
+            $data->customer_phone,
             $data->product_id,
             $data->quantity
         );
@@ -101,7 +101,8 @@ class OrderController
 
         try {
             $orderId = $repository->create(
-                (int) $result['values']['customer_id'],
+                $result['values']['customer_name'],
+                $result['values']['normalized_customer_phone'],
                 (int) Auth::id(),
                 $token,
                 $result['lines']
@@ -164,15 +165,6 @@ class OrderController
 
     private static function validateSelections(array &$result, OrderRepository $repository): void
     {
-        $customerId = $result['values']['customer_id'];
-        $customerIds = array_column($repository->customers(), 'id');
-        if (
-            $customerId !== null
-            && !in_array($customerId, array_map('intval', $customerIds), true)
-        ) {
-            $result['errors']['customer_id'] = 'Le client sélectionné est introuvable ou archivé.';
-        }
-
         $availableIds = array_map(
             'intval',
             array_column($repository->availableProducts(), 'id')

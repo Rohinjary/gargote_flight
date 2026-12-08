@@ -1,42 +1,57 @@
 <section class="form-panel" aria-labelledby="order-form-title">
     <h1 id="order-form-title" class="mb-4">Nouvelle commande</h1>
 
-    <?php if ($customers === []): ?>
-        <p>Aucun client actif n’est disponible pour une commande.</p>
-    <?php elseif ($products === []): ?>
+    <?php if ($products === []): ?>
         <p>Aucun produit disponible dans le catalogue.</p>
     <?php else: ?>
         <form method="post" action="<?= e(url('/commandes')) ?>">
             <?= Csrf::field() ?>
             <input type="hidden" name="idempotency_token" value="<?= e($idempotencyToken) ?>">
 
-            <?php $customerError = $errors['customer_id'] ?? ''; ?>
-            <div class="form-group<?= $customerError !== '' ? ' has-error' : '' ?>">
-                <label class="form-label" for="order-customer">Client</label>
-                <select
-                    class="form-control<?= $customerError !== '' ? ' is-invalid' : '' ?>"
-                    id="order-customer"
-                    name="customer_id"
+            <h2 class="h4">Client</h2>
+            <?php $nameError = $errors['customer_name'] ?? ''; ?>
+            <div class="form-group<?= $nameError !== '' ? ' has-error' : '' ?>">
+                <label class="form-label" for="order-customer-name">Nom du client</label>
+                <input
+                    class="form-control<?= $nameError !== '' ? ' is-invalid' : '' ?>"
+                    id="order-customer-name"
+                    name="customer_name"
+                    type="text"
+                    value="<?= e(is_string($values['customer_name'] ?? null) ? $values['customer_name'] : '') ?>"
                     required
-                    <?php if ($customerError !== ''): ?>
+                    <?php if ($nameError !== ''): ?>
                         aria-invalid="true"
-                        aria-describedby="order-customer-error"
+                        aria-describedby="order-customer-name-error"
                         autofocus
                     <?php endif; ?>
                 >
-                    <option value="">Choisir un client</option>
-                    <?php foreach ($customers as $customer): ?>
-                        <option
-                            value="<?= (int) $customer['id'] ?>"
-                            <?= (string) ($values['customer_id'] ?? '') === (string) $customer['id'] ? 'selected' : '' ?>
-                        >
-                            <?= e($customer['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <?php if ($customerError !== ''): ?>
-                    <div class="invalid-feedback" id="order-customer-error"><?= e($customerError) ?></div>
+                <?php if ($nameError !== ''): ?>
+                    <div class="invalid-feedback" id="order-customer-name-error"><?= e($nameError) ?></div>
                 <?php endif; ?>
+            </div>
+
+            <?php $phoneError = $errors['customer_phone'] ?? ''; ?>
+            <div class="form-group<?= $phoneError !== '' ? ' has-error' : '' ?>">
+                <label class="form-label" for="order-customer-phone">Téléphone du client</label>
+                <input
+                    class="form-control<?= $phoneError !== '' ? ' is-invalid' : '' ?>"
+                    id="order-customer-phone"
+                    name="customer_phone"
+                    type="tel"
+                    value="<?= e(is_string($values['customer_phone'] ?? null) ? $values['customer_phone'] : '') ?>"
+                    required
+                    <?php if ($phoneError !== ''): ?>
+                        aria-invalid="true"
+                        aria-describedby="order-customer-phone-error"
+                        <?php if ($nameError === ''): ?>autofocus<?php endif; ?>
+                    <?php endif; ?>
+                >
+                <?php if ($phoneError !== ''): ?>
+                    <div class="invalid-feedback" id="order-customer-phone-error"><?= e($phoneError) ?></div>
+                <?php endif; ?>
+                <small class="form-text text-muted">
+                    Un client existant sera retrouvé grâce à son numéro; sinon il sera créé.
+                </small>
             </div>
 
             <?php
@@ -63,7 +78,7 @@
                                 aria-invalid="true"
                                 aria-describedby="order-product-error-<?= $index ?>"
                             <?php endif; ?>
-                            <?php if ($index === 0 && $customerError === ''): ?>autofocus<?php endif; ?>
+                            <?php if ($index === 0 && $nameError === '' && $phoneError === ''): ?>autofocus<?php endif; ?>
                         >
                             <option value="">Aucun</option>
                             <?php foreach ($products as $product): ?>
