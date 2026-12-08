@@ -1,0 +1,46 @@
+<section aria-labelledby="order-title">
+    <h1 id="order-title">Commande #<?= (int) $order['id'] ?></h1>
+    <p>
+        Client :
+        <a href="<?= e(url('/clients/' . (int) $order['customer_id'])) ?>">
+            <?= e($order['customer_name']) ?>
+        </a>
+    </p>
+    <p>Créée le <?= e($order['created_at']) ?> · État : <?= e($order['status']) ?></p>
+    <p>Enregistrée par <?= e($order['user_prenom'] . ' ' . $order['user_nom']) ?></p>
+
+    <?php if ($lines === []): ?>
+        <p>Cette commande ne contient aucune ligne.</p>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Produit</th>
+                        <th scope="col">Quantité</th>
+                        <th scope="col">Prix unitaire</th>
+                        <th scope="col">Sous-total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($lines as $line): ?>
+                        <tr>
+                            <td><?= e($line['product_name']) ?></td>
+                            <td><?= (int) $line['quantity'] ?></td>
+                            <td><?= number_format((int) $line['unit_price'], 0, ',', ' ') ?> Ar</td>
+                            <td><?= number_format((int) $line['subtotal'], 0, ',', ' ') ?> Ar</td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" scope="row">Total</th>
+                        <td><?= number_format((int) $order['total'], 0, ',', ' ') ?> Ar</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    <?php endif; ?>
+
+    <a class="btn btn-link" href="<?= e(url('/commandes/nouvelle')) ?>">Créer une autre commande</a>
+</section>

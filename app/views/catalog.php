@@ -1,4 +1,5 @@
 <h1 class="mb-4">Menu du jour</h1>
+<p><a class="btn btn-primary" href="<?= e(url('/commandes/nouvelle')) ?>">Créer une commande</a></p>
 
 <form method="get" action="<?= e(url('/catalogue')) ?>" class="customer-filters mb-4" aria-label="Filtrer le catalogue">
     <div class="form-group">

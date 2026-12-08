@@ -2,8 +2,55 @@
 
 function initDatabase(string $dbPath): void
 {
-    // Ne rien faire si la base existe déjà
     if (is_file($dbPath)) {
+        $pdo = new PDO('sqlite:' . $dbPath);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('PRAGMA foreign_keys = ON');
+
+        $columns = $pdo->query('PRAGMA table_info(orders)')->fetchAll(PDO::FETCH_ASSOC);
+        $hasIdempotencyKey = false;
+        foreach ($columns as $column) {
+            if ($column['name'] === 'idempotency_key') {
+                $hasIdempotencyKey = true;
+                break;
+            }
+        }
+
+        $indexes = $pdo->query('PRAGMA index_list(orders)')->fetchAll(PDO::FETCH_ASSOC);
+        $hasIdempotencyIndex = false;
+        foreach ($indexes as $index) {
+            if ($index['name'] === 'idx_orders_idempotency_key') {
+                $hasIdempotencyIndex = true;
+                break;
+            }
+        }
+
+        if ($hasIdempotencyKey && $hasIdempotencyIndex) {
+            return;
+        }
+
+        $pdo->beginTransaction();
+        try {
+            if (!$hasIdempotencyKey) {
+                $pdo->exec('ALTER TABLE orders ADD COLUMN idempotency_key TEXT');
+            }
+
+            if (!$hasIdempotencyIndex) {
+                $pdo->exec(
+                    'CREATE UNIQUE INDEX idx_orders_idempotency_key
+                     ON orders(idempotency_key)'
+                );
+            }
+
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $exception;
+        }
+
         return;
     }
 
