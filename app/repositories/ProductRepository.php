@@ -99,4 +99,16 @@ class ProductRepository
 
         return $statement->rowCount() === 1;
     }
+
+    public function archive(int $id): bool
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE products
+             SET deleted_at = CURRENT_TIMESTAMP, available = 0
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->rowCount() === 1;
+    }
 }

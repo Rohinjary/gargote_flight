@@ -34,6 +34,10 @@
                                     <a href="<?= e(url('/produits/' . (int) $product['id'] . '/modifier')) ?>">
                                         Modifier
                                     </a>
+                                    ·
+                                    <a href="<?= e(url('/produits/' . (int) $product['id'] . '/archiver')) ?>">
+                                        Archiver
+                                    </a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

@@ -135,6 +135,50 @@ class ProductController
         Flight::redirect(url('/produits'), 303);
     }
 
+    public static function confirmArchive(string $id): void
+    {
+        if (!Garde::verifier(['manager'])) {
+            Flight::halt(403, 'Seul un gestionnaire peut archiver un produit.');
+            return;
+        }
+
+        $repository = new ProductRepository(Flight::db());
+        $product = self::findProduct($repository, $id);
+
+        if ($product !== null) {
+            page('produits/archive', ['product' => $product], 'Archiver le produit');
+        }
+    }
+
+    public static function archive(string $id): void
+    {
+        if (!Garde::verifier(['manager'])) {
+            Flight::halt(403, 'Seul un gestionnaire peut archiver un produit.');
+            return;
+        }
+
+        if (!self::hasValidCsrf()) {
+            Flight::halt(403, 'Rechargez la page de confirmation, puis réessayez.');
+            return;
+        }
+
+        $repository = new ProductRepository(Flight::db());
+        $product = self::findProduct($repository, $id);
+
+        if ($product === null) {
+            return;
+        }
+
+        if (!$repository->archive((int) $product['id'])) {
+            Flight::halt(409, 'Ce produit ne peut plus être archivé.');
+            return;
+        }
+
+        unset($_SESSION[self::editFormKey((int) $product['id'])]);
+        Flash::add('success', 'Le produit a été archivé. Son historique de commandes est conservé.');
+        Flight::redirect(url('/produits'), 303);
+    }
+
     private static function validateForm(): array
     {
         $data = Flight::request()->data;
