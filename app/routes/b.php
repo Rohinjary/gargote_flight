@@ -19,5 +19,7 @@ Flight::route('GET /produits', [ProductController::class, 'index']);
 Flight::route('POST /produits', [ProductController::class, 'create']);
 Flight::route('GET /produits/@id/modifier', [ProductController::class, 'edit']);
 Flight::route('POST /produits/@id/modifier', [ProductController::class, 'update']);
+Flight::route('GET /produits/@id/archiver', [ProductController::class, 'confirmArchive']);
+Flight::route('POST /produits/@id/archiver', [ProductController::class, 'archive']);
 
 Flight::route('GET /catalogue/@id', [CatalogController::class, 'show']);
