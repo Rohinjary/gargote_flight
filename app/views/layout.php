@@ -28,6 +28,7 @@
             <?php endif; ?>
 
             <?php if ($currentUser !== null): ?>
+                <a class="navbar-text" href="<?= e(url('/profil')) ?>">Mon profil</a>
                 <form class="navbar-form navbar-right" method="post" action="<?= e(url('/deconnexion')) ?>">
                     <?= Csrf::field() ?>
                     <button class="btn btn-default" type="submit">Se déconnecter</button>
