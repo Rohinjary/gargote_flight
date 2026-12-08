@@ -87,3 +87,24 @@
     .form-panel .col-12 { grid-column: 1 / -1; }
     .form-panel .col-sm-6 { grid-column: auto; float: none; width: auto; padding: 0; }
 }
+
+.customer-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+}
+
+.customer-filters .form-group {
+    flex: 1 1 8rem;
+    margin-bottom: 0;
+}
+
+.customer-filters .form-group:first-child {
+    flex: 2 1 14rem;
+}
+
+.customer-filter-actions {
+    display: flex;
+    align-items: center;
+}

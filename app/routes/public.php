@@ -1,6 +1,10 @@
 <?php
 
 Flight::route('GET /', function () {
+    Flight::redirect(url('/connexion'), 302);
+});
+
+Flight::route('GET /catalogue', function () {
     if (!Garde::verifier(['user', 'manager'])) {
         Flight::halt(403, 'Le catalogue est réservé aux employés et aux gestionnaires.');
         return;

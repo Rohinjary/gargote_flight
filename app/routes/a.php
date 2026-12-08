@@ -18,6 +18,10 @@ Flight::route('POST /deconnexion', [AuthController::class, 'postLogout']);
 Flight::route('GET /clients', [CustomerController::class, 'index']);
 Flight::route('POST /clients', [CustomerController::class, 'create']);
 
+Flight::route('GET /clients/@id/modifier', [CustomerController::class, 'edit']);
+Flight::route('POST /clients/@id/modifier', [CustomerController::class, 'update']);
+Flight::route('GET /clients/@id/supprimer', [CustomerController::class, 'confirmArchive']);
+Flight::route('POST /clients/@id/supprimer', [CustomerController::class, 'archive']);
 Flight::route('GET /clients/@id', [CustomerController::class, 'show']);
 
 Flight::route('GET /accueil', function () {
@@ -27,7 +31,7 @@ Flight::route('GET /accueil', function () {
     }
 
     if (in_array(Auth::user()['role'], ['user', 'manager'], true)) {
-        Flight::redirect(url('/'), 303);
+        Flight::redirect(url('/catalogue'), 303);
         return;
     }
 

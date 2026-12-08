@@ -104,4 +104,32 @@ class CustomerRepository
             'phone' => $phone,
         ]);
     }
+
+    public function update(int $id, string $name, ?string $phone): bool
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE customers
+            SET name = :name, phone = :phone, updated_at = CURRENT_TIMESTAMP
+            WHERE id = :id AND deleted_at IS NULL'
+        );
+        $statement->execute([
+            'id' => $id,
+            'name' => $name,
+            'phone' => $phone,
+        ]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function archive(int $id): bool
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE customers
+            SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+            WHERE id = :id AND deleted_at IS NULL'
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->rowCount() === 1;
+    }
 }
