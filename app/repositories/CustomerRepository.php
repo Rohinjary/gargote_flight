@@ -12,9 +12,10 @@ class CustomerRepository
         string $archive,
         string $sort,
         string $direction,
-        int $page
+        int $page,
+        int $perPage = 10
     ): array {
-        $perPage = 10;
+        $perPage = max(1, min(50, $perPage));
         $column = $sort === 'telephone' ? 'phone' : 'name';
         $order = $direction === 'desc' ? 'DESC' : 'ASC';
 

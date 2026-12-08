@@ -8,6 +8,7 @@ require_once __DIR__ . '/../repositories/CustomerRepository.php';
 require_once __DIR__ . '/../services/CustomerValidator.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/AdminController.php';
+require_once __DIR__ . '/../controllers/ProfilController.php';
 
 Flight::route('GET /inscription', [AuthController::class, 'showRegister']);
 Flight::route('POST /inscription', [AuthController::class, 'postRegister']);
@@ -31,6 +32,10 @@ Flight::route('POST /admin/utilisateurs/@id/activer', [AdminController::class, '
 Flight::route('GET /admin/utilisateurs/@id/desactiver', [AdminController::class, 'confirmDeactivate']);
 Flight::route('POST /admin/utilisateurs/@id/desactiver', [AdminController::class, 'deactivate']);
 Flight::route('GET /admin/utilisateurs/@id', [AdminController::class, 'show']);
+
+Flight::route('GET /profil', [ProfilController::class, 'show']);
+Flight::route('POST /profil', [ProfilController::class, 'update']);
+Flight::route('POST /profil/mot-de-passe', [ProfilController::class, 'changePassword']);
 
 Flight::route('GET /accueil', function () {
     if (!Garde::verifier()) {

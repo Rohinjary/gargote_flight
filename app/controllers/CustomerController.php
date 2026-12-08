@@ -33,7 +33,8 @@ class CustomerController
             $archive,
             $sort,
             $direction,
-            $requestedPage === false ? 1 : $requestedPage
+            $requestedPage === false ? 1 : $requestedPage,
+            (int) (Auth::user()['par_page'] ?? 10)
         );
 
         page('clients/index', $result + [

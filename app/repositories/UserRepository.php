@@ -48,7 +48,7 @@ class UserRepository {
     public function findForSession(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, nom, prenom, email, role, actif
+            'SELECT id, nom, prenom, email, role, actif, telephone, par_page
             FROM users WHERE id = :id'
         );
         $statement->execute(['id' => $id]);
@@ -121,6 +121,53 @@ class UserRepository {
         $statement->bindValue(':role', $role, $role === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         $statement->bindValue(':active', $active, $active === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $statement->execute();
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function updateProfile(
+        int $id,
+        string $nom,
+        string $prenom,
+        ?string $telephone,
+        int $parPage
+    ): void {
+        $statement = $this->pdo->prepare(
+            'UPDATE users
+            SET nom = :nom, prenom = :prenom, telephone = :telephone, par_page = :par_page
+            WHERE id = :id AND actif = 1'
+        );
+        $statement->execute([
+            'id' => $id,
+            'nom' => $nom,
+            'prenom' => $prenom,
+            'telephone' => $telephone,
+            'par_page' => $parPage,
+        ]);
+    }
+
+    public function findPasswordHash(int $id): ?string
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT password_hash FROM users WHERE id = :id AND actif = 1'
+        );
+        $statement->execute(['id' => $id]);
+        $hash = $statement->fetchColumn();
+
+        return is_string($hash) ? $hash : null;
+    }
+
+    public function updatePassword(int $id, string $oldHash, string $newHash): bool
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE users SET password_hash = :new_hash
+            WHERE id = :id AND actif = 1 AND password_hash = :old_hash'
+        );
+        $statement->execute([
+            'id' => $id,
+            'old_hash' => $oldHash,
+            'new_hash' => $newHash,
+        ]);
 
         return $statement->rowCount() === 1;
     }
