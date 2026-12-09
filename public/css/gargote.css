@@ -108,3 +108,32 @@
     display: flex;
     align-items: center;
 }
+
+.dashboard-indicators {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.dashboard-indicators > div {
+    padding: .75rem 1rem;
+    background: #fff;
+    border: 1px solid #ded6cc;
+    border-radius: .5rem;
+}
+
+.dashboard-indicators dd {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.dashboard-chart-bar {
+    width: 55%;
+}
+
+.dashboard-chart-bar meter {
+    display: block;
+    width: 100%;
+    min-width: 6rem;
+    height: 1.25rem;
+}

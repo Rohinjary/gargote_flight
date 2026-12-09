@@ -10,6 +10,11 @@ require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/AdminController.php';
 require_once __DIR__ . '/../controllers/ProfilController.php';
 
+require_once __DIR__ . '/../repositories/DashboardRepository.php';
+require_once __DIR__ . '/../controllers/DashboardController.php';
+
+Flight::route('GET /dashboard', [DashboardController::class, 'index']);
+
 Flight::route('GET /inscription', [AuthController::class, 'showRegister']);
 Flight::route('POST /inscription', [AuthController::class, 'postRegister']);
 
