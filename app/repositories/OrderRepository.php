@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/OrderReporting.php';
+
 class OrderRepository
 {
     private const PER_PAGE = 10;
@@ -54,7 +56,9 @@ class OrderRepository
         int $page,
         ?int $userId
     ): array {
-        $conditions = ['orders.deleted_at IS NULL'];
+        $conditions = [$status === 'annulee'
+            ? OrderReporting::REPORTABLE
+            : 'orders.deleted_at IS NULL'];
         $params = [];
 
         if ($userId !== null) {
@@ -84,12 +88,12 @@ class OrderRepository
         }
 
         if ($dateFrom !== '') {
-            $conditions[] = 'date(orders.created_at) >= :date_from';
+            $conditions[] = OrderReporting::LOCAL_DAY . ' >= :date_from';
             $params['date_from'] = $dateFrom;
         }
 
         if ($dateTo !== '') {
-            $conditions[] = 'date(orders.created_at) <= :date_to';
+            $conditions[] = OrderReporting::LOCAL_DAY . ' <= :date_to';
             $params['date_to'] = $dateTo;
         }
 
@@ -102,14 +106,13 @@ class OrderRepository
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min(max(1, $page), $pages);
 
+        $daySql = OrderReporting::LOCAL_DAY;
+        $totalSql = OrderReporting::ORDER_TOTAL;
         $statement = $this->pdo->prepare(
             "SELECT orders.id, orders.status, orders.created_at,
                     customers.name AS customer_name,
-                    COALESCE((
-                        SELECT SUM(order_lines.quantity * order_lines.unit_price)
-                        FROM order_lines
-                        WHERE order_lines.order_id = orders.id
-                    ), 0) AS total
+                    $daySql AS report_day,
+                    $totalSql AS total
              $from
              $where
              ORDER BY orders.created_at DESC, orders.id DESC

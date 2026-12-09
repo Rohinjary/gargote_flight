@@ -25,12 +25,12 @@
     </div>
 
     <div class="form-group">
-        <label for="order-date-from">Créée à partir du</label>
+        <label for="order-date-from">Du</label>
         <input class="form-control" id="order-date-from" name="du" type="date" value="<?= e($filters['du']) ?>">
     </div>
 
     <div class="form-group">
-        <label for="order-date-to">Créée jusqu’au</label>
+        <label for="order-date-to">Au</label>
         <input class="form-control" id="order-date-to" name="au" type="date" value="<?= e($filters['au']) ?>">
     </div>
 
@@ -39,6 +39,10 @@
         <a class="btn btn-link" href="<?= e(url('/commandes')) ?>">Réinitialiser</a>
     </div>
 </form>
+<p class="text-muted">
+    La période utilise la date de service pour les commandes servies et la date
+    de création pour les autres commandes, en heure de Madagascar.
+</p>
 
 <?php if ($orders === []): ?>
     <p>Aucune commande ne correspond à ces critères.</p>
@@ -50,7 +54,7 @@
                 <tr>
                     <th scope="col">Commande</th>
                     <th scope="col">Client</th>
-                    <th scope="col">Date</th>
+                    <th scope="col">Jour retenu</th>
                     <th scope="col">État</th>
                     <th scope="col">Total</th>
                 </tr>
@@ -68,7 +72,7 @@
                             </a>
                         </td>
                         <td><?= e($order['customer_name']) ?></td>
-                        <td><?= e($order['created_at']) ?></td>
+                        <td><?= e($order['report_day']) ?></td>
                         <td><?= e(match ($order['status']) {
                             'en_cours' => 'En cours',
                             'servie' => 'Servie',
