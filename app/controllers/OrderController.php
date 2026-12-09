@@ -41,7 +41,8 @@ class OrderController
             $status,
             $dateFrom,
             $dateTo,
-            $requestedPage === false ? 1 : $requestedPage
+            $requestedPage === false ? 1 : $requestedPage,
+            self::isManager() ? null : Auth::id()
         );
 
         page('commandes/index', $result + ['filters' => $filters], 'Commandes');
@@ -189,7 +190,7 @@ class OrderController
         $repository = new OrderRepository(Flight::db());
         $order = $repository->findById($orderId);
 
-        if ($order === null) {
+        if ($order === null || !self::canAccessOrder($order)) {
             Flight::halt(404, 'Commande introuvable.');
             return;
         }
@@ -216,7 +217,7 @@ class OrderController
         $repository = new OrderRepository(Flight::db());
         $order = $orderId === false ? null : $repository->findById($orderId);
 
-        if ($order === null) {
+        if ($order === null || !self::canAccessOrder($order)) {
             Flight::halt(404, 'Commande introuvable.');
             return;
         }
@@ -259,7 +260,7 @@ class OrderController
         $orderId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $repository = new OrderRepository(Flight::db());
         $order = $orderId === false ? null : $repository->findById($orderId);
-        if ($order === null) {
+        if ($order === null || !self::canAccessOrder($order)) {
             Flight::halt(404, 'Commande introuvable.');
             return;
         }
@@ -322,7 +323,7 @@ class OrderController
 
         $repository = new OrderRepository(Flight::db());
         $order = $repository->findById($orderId);
-        if ($order === null) {
+        if ($order === null || !self::canAccessOrder($order)) {
             Flight::halt(404, 'Commande introuvable.');
             return;
         }
@@ -423,6 +424,20 @@ class OrderController
     private static function editFormKey(int $orderId): string
     {
         return self::EDIT_FORM_SESSION_PREFIX . $orderId;
+    }
+
+    private static function isManager(): bool
+    {
+        return (Auth::user()['role'] ?? null) === 'manager';
+    }
+
+    /**
+     * @param array<string, mixed> $order
+     */
+    private static function canAccessOrder(array $order): bool
+    {
+        return self::isManager()
+            || (Auth::id() !== null && (int) $order['user_id'] === Auth::id());
     }
 
     private static function validDate(mixed $value): string

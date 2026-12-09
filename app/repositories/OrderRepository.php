@@ -51,10 +51,16 @@ class OrderRepository
         string $status,
         string $dateFrom,
         string $dateTo,
-        int $page
+        int $page,
+        ?int $userId
     ): array {
         $conditions = ['orders.deleted_at IS NULL'];
         $params = [];
+
+        if ($userId !== null) {
+            $conditions[] = 'orders.user_id = :user_id';
+            $params['user_id'] = $userId;
+        }
 
         if ($search !== '') {
             if (ctype_digit($search)) {
