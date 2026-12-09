@@ -13,7 +13,7 @@
 
     <form method="post" action="<?= e(url($customerPath . '/supprimer' . $returnSuffix)) ?>">
         <?= Csrf::field() ?>
-        <button class="btn btn-danger" type="submit">Confirmer l’archivage</button>
+        <button class="btn btn-primary btn-destructive" type="submit">Confirmer l’archivage</button>
         <a class="btn btn-link" href="<?= e(url($customerPath . $returnSuffix)) ?>">Annuler</a>
     </form>
 </section>

@@ -24,7 +24,7 @@
                 required
             ></textarea>
         </div>
-        <button class="btn btn-danger" type="submit">Confirmer l’annulation</button>
+        <button class="btn btn-primary btn-destructive" type="submit">Confirmer l’annulation</button>
         <a
             class="btn btn-link"
             href="<?= e(url('/commandes/' . (int) $order['id'] . $returnParam)) ?>"

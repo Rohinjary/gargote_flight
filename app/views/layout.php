@@ -8,37 +8,40 @@
     <link rel="stylesheet" href="<?= e(url('/css/gargote.css')) ?>">
 </head>
 <body class="app-body">
-    <?php $currentUser = Auth::user(); ?>
+    <?php
+    $currentUser = Auth::user();
+    $currentPath = parse_url(Flight::request()->url, PHP_URL_PATH);
+    ?>
     <header class="navbar app-header mb-4">
         <div class="container">
             <a class="navbar-brand" href="<?= e(url($currentUser === null ? '/connexion' : '/accueil')) ?>">Gargote</a>
 
             <?php if (in_array($currentUser['role'] ?? null, ['user', 'manager'], true)): ?>
                 <nav aria-label="Navigation principale">
-                    <a class="navbar-text" href="<?= e(url('/catalogue')) ?>">Catalogue</a>
-                    <a class="navbar-text" href="<?= e(url('/clients')) ?>">Clients</a>
-                    <a class="navbar-text" href="<?= e(url('/commandes')) ?>">Commandes</a>
-                    <a class="navbar-text" href="<?= e(url('/commandes/nouvelle')) ?>">Nouvelle commande</a>
+                    <a class="navbar-text" href="<?= e(url('/catalogue')) ?>"<?= $currentPath === '/catalogue' ? ' aria-current="page"' : '' ?>>Catalogue</a>
+                    <a class="navbar-text" href="<?= e(url('/clients')) ?>"<?= $currentPath === '/clients' ? ' aria-current="page"' : '' ?>>Clients</a>
+                    <a class="navbar-text" href="<?= e(url('/commandes')) ?>"<?= $currentPath === '/commandes' ? ' aria-current="page"' : '' ?>>Commandes</a>
+                    <a class="navbar-text" href="<?= e(url('/commandes/nouvelle')) ?>"<?= $currentPath === '/commandes/nouvelle' ? ' aria-current="page"' : '' ?>>Nouvelle commande</a>
                     <?php if (($currentUser['role'] ?? null) === 'manager'): ?>
-                        <a class="navbar-text" href="<?= e(url('/dashboard')) ?>">Tableau de bord</a>
-                        <a class="navbar-text" href="<?= e(url('/categories')) ?>">Catégories</a>
-                        <a class="navbar-text" href="<?= e(url('/produits')) ?>">Produits</a>
+                        <a class="navbar-text" href="<?= e(url('/dashboard')) ?>"<?= $currentPath === '/dashboard' ? ' aria-current="page"' : '' ?>>Tableau de bord</a>
+                        <a class="navbar-text" href="<?= e(url('/categories')) ?>"<?= $currentPath === '/categories' ? ' aria-current="page"' : '' ?>>Catégories</a>
+                        <a class="navbar-text" href="<?= e(url('/produits')) ?>"<?= $currentPath === '/produits' ? ' aria-current="page"' : '' ?>>Produits</a>
                     <?php endif; ?>
                 </nav>
             <?php elseif (($currentUser['role'] ?? null) === 'admin'): ?>
                 <nav aria-label="Navigation principale">
-                    <a class="navbar-text" href="<?= e(url('/admin/utilisateurs')) ?>">Utilisateurs</a>
+                    <a class="navbar-text" href="<?= e(url('/admin/utilisateurs')) ?>"<?= $currentPath === '/admin/utilisateurs' ? ' aria-current="page"' : '' ?>>Utilisateurs</a>
                 </nav>
             <?php endif; ?>
 
             <?php if ($currentUser !== null): ?>
-                <a class="navbar-text" href="<?= e(url('/profil')) ?>">Mon profil</a>
+                <a class="navbar-text" href="<?= e(url('/profil')) ?>"<?= $currentPath === '/profil' ? ' aria-current="page"' : '' ?>>Mon profil</a>
                 <form class="navbar-form navbar-right" method="post" action="<?= e(url('/deconnexion')) ?>">
                     <?= Csrf::field() ?>
                     <button class="btn btn-default" type="submit">Se déconnecter</button>
                 </form>
             <?php else: ?>
-                <a class="navbar-text navbar-right" href="<?= e(url('/connexion')) ?>">Connexion</a>
+                <a class="navbar-text navbar-right" href="<?= e(url('/connexion')) ?>"<?= $currentPath === '/connexion' ? ' aria-current="page"' : '' ?>>Connexion</a>
             <?php endif; ?>
         </div>
     </header>

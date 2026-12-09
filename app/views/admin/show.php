@@ -33,7 +33,7 @@
             <button class="btn btn-default" type="submit">Activer le compte</button>
         </form>
     <?php elseif (!$isOwnAccount): ?>
-        <a class="btn btn-danger" href="<?= e(url($userPath . '/desactiver')) ?>">Désactiver le compte</a>
+        <a class="btn btn-primary btn-destructive" href="<?= e(url($userPath . '/desactiver')) ?>">Désactiver le compte</a>
     <?php endif; ?>
 
     <p class="mt-4"><a href="<?= e(url('/admin/utilisateurs')) ?>">Retour aux utilisateurs</a></p>

@@ -32,7 +32,7 @@
         <?php if ((Auth::user()['role'] ?? null) === 'manager'): ?>
             <p>
                 <a
-                    class="btn btn-danger"
+                    class="btn btn-primary btn-destructive"
                     href="<?= e(url('/commandes/' . (int) $order['id'] . '/annuler' . ($returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery])))) ?>"
                 >
                     Annuler / archiver
@@ -77,7 +77,7 @@
     <?php if ($order['status'] === 'en_cours'): ?>
         <form method="post" action="<?= e(url('/commandes/' . (int) $order['id'] . '/servir' . ($returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery])))) ?>">
             <?= Csrf::field() ?>
-            <button class="btn btn-success" type="submit">Marquer comme servie</button>
+            <button class="btn btn-primary" type="submit">Marquer comme servie</button>
         </form>
     <?php endif; ?>
 

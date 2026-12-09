@@ -9,7 +9,7 @@
 
     <form method="post" action="<?= e(url($userPath . '/desactiver')) ?>">
         <?= Csrf::field() ?>
-        <button class="btn btn-danger" type="submit">Confirmer la désactivation</button>
+        <button class="btn btn-primary btn-destructive" type="submit">Confirmer la désactivation</button>
         <a class="btn btn-link" href="<?= e(url($userPath)) ?>">Annuler</a>
     </form>
 </section>
