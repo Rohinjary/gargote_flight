@@ -1,1 +1,53 @@
-# gargote_flight
+# Gargote
+
+Application interne pour gérer les clients, le catalogue, les commandes et les comptes du personnel. Le tableau de bord du gestionnaire suit les commandes servies et leur montant en ariary.
+
+## Installation locale
+
+Prérequis de la démonstration
+
+- PHP CLI 8.1 ou version compatible, avec `pdo_sqlite` et `mbstring`.
+- Composer 2.
+- Un dossier `storage/` et un répertoire de sessions accessibles en écriture par PHP.
+
+Depuis la racine du dépôt :
+
+```bash
+php --ri pdo_sqlite
+php --ri mbstring
+composer install
+php -S localhost:8080 -t public
+```
+
+Ouvrir [localhost:8080](http://localhost:8080/). Si ton système utilise plusieurs versions de PHP, lance le serveur avec celle qui dispose des extensions, par exemple `php8.1 -S localhost:8080 -t public`.
+
+Au premier accès, le bootstrap crée `storage/database.sqlite` à partir de [schema.sql](database/schema.sql) et [seed.sql](database/seed.sql). Une base existante est réutilisée. Pour rejouer la démo sur une base neuve, arrête le serveur, renomme la base existante pour la sauvegarder et relance le serveur. Une ancienne base ne reçoit pas automatiquement les nouvelles colonnes du schéma.
+
+## Comptes de démonstration
+
+Ces comptes fictifs sont réservés à la démo locale. Leur mot de passe commun est `GargoteDemo!2026`.
+
+| Rôle | E-mail | Écrans principaux |
+|---|---|---|
+| Employé | `user@gargote.test` | Clients, catalogue, création et suivi de ses commandes |
+| Gestionnaire | `manager@gargote.test` | Commandes de l’équipe, catégories, produits, tableau de bord |
+| Administrateur | `admin@gargote.test` | Utilisateurs, rôles, activation des comptes |
+
+## Parcours de démonstration
+
+1. Depuis `/inscription`, crée un compte fictif. Il reste inactif jusqu’à son activation par l’administrateur dans `/admin/utilisateurs`.
+2. Connecte-toi en employé. Crée un client depuis `/clients`, puis une commande avec deux produits dans `/commandes/nouvelle`. Vérifie les lignes et le montant sur la fiche.
+3. Ouvre `/dashboard` avec le compte employé pour constater le refus d’accès, puis connecte-toi en gestionnaire.
+4. Marque la commande comme servie. Dans `/dashboard`, choisis la période **Aujourd’hui**, ouvre **Servies** et compare le compteur et la somme des commandes avec la liste.
+5. Avec le gestionnaire, archive le client ayant un historique. Retrouve sa fiche via le filtre **Archivés** et vérifie que ses commandes sont toujours liées.
+
+Sur une base de démo neuve, une période couvrant tout le seed affiche 2 commandes servies, 1 en cours, 1 annulée, 21 000 Ar de ventes et 10 500 Ar de panier moyen.
+
+## Organisation
+
+- `public/` contient le point d’entrée et les ressources CSS et JavaScript.
+- `app/routes/`, `app/controllers/` et `app/services/` définissent le routage, les actions et la validation.
+- `app/repositories/` contient les accès à SQLite et `app/views/` les vues PHP.
+- `database/` contient les scripts d’initialisation de la base locale.
+
+[Maquettes des écrans](docs/MAQUETTES.md) · [Charte graphique](docs/CHARTE.md) · [Note de recherche](docs/NOTE_RECHERCHE.md)

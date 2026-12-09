@@ -45,6 +45,6 @@ INSERT INTO order_lines (order_id, product_id, product_name, quantity, unit_pric
 (4, 1, 'Riz au poulet', 1, 6000);
 
 UPDATE orders SET status = 'servie', served_at = datetime(created_at, '+20 minutes'), updated_at = datetime(created_at, '+20 minutes') WHERE id IN (1, 2);
-UPDATE orders SET status = 'annulee', cancelled_at = datetime(created_at, '+10 minutes'), updated_at = datetime(created_at, '+10 minutes'), cancellation_reason = 'Annulation de demonstration' WHERE id = 4;
+UPDATE orders SET status = 'annulee', cancelled_at = datetime(created_at, '+10 minutes'), deleted_at = datetime(created_at, '+10 minutes'), updated_at = datetime(created_at, '+10 minutes'), cancellation_reason = 'Annulation de demonstration' WHERE id = 4;
 
 COMMIT;

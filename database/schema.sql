@@ -46,6 +46,7 @@ CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    -- Nullable pour les commandes de demonstration et les donnees anterieures.
     idempotency_key TEXT,
     status TEXT NOT NULL DEFAULT 'en_cours' CHECK (status IN ('en_cours', 'servie', 'annulee')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
