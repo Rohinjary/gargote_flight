@@ -75,7 +75,10 @@ class CategoryController
             'category' => $category,
             'values' => $form['values'] ?? $category,
             'errors' => $form['errors'] ?? [],
-        ], 'Modifier la catégorie');
+        ], 'Modifier la catégorie', [
+            ['label' => 'Catégories', 'url' => '/categories'],
+            ['label' => 'Modifier la catégorie'],
+        ]);
     }
 
     public static function update(string $id): void
@@ -136,7 +139,10 @@ class CategoryController
             page('categories/archive', [
                 'category' => $category,
                 'activeProducts' => $repository->activeProductCount((int) $category['id']),
-            ], 'Archiver la catégorie');
+            ], 'Archiver la catégorie', [
+                ['label' => 'Catégories', 'url' => '/categories'],
+                ['label' => 'Archiver la catégorie'],
+            ]);
         }
     }
 

@@ -5,7 +5,7 @@
         <h2 id="product-list-title" class="h4">Liste des produits</h2>
 
         <?php if ($products === []): ?>
-            <p>Aucun produit n’a été créé.</p>
+            <p>Aucun produit n’a été créé. Utilisez le formulaire pour en ajouter un.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table table-striped">

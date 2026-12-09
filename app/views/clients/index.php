@@ -43,7 +43,7 @@
         <h2 id="customer-list-title" class="h4">Liste des clients</h2>
 
         <?php if ($customers === []): ?>
-            <p>Aucun client ne correspond à cette recherche.</p>
+            <p>Aucun client ne correspond à cette recherche. Modifiez les filtres ou utilisez le formulaire pour ajouter un client.</p>
         <?php else: ?>
             <p><?= $total ?> résultat(s) · Page <?= $page ?> sur <?= $pages ?></p>
 
@@ -60,7 +60,9 @@
                         <?php foreach ($customers as $customer): ?>
                             <tr>
                                 <td>
-                                    <a href="<?= e(url('/clients/' . (int) $customer['id'])) ?>">
+                                    <a href="<?= e(url('/clients/' . (int) $customer['id'] . '?' . http_build_query([
+                                        'retour' => http_build_query($filters + ['page' => $page]),
+                                    ]))) ?>">
                                         <?= e($customer['name']) ?>
                                     </a>
                                 </td>

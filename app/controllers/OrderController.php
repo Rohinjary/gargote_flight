@@ -82,7 +82,10 @@ class OrderController
             'values' => $form['values'] ?? [],
             'errors' => $form['errors'] ?? [],
             'idempotencyToken' => $token,
-        ], 'Nouvelle commande');
+        ], 'Nouvelle commande', [
+            ['label' => 'Commandes', 'url' => '/commandes'],
+            ['label' => 'Nouvelle commande'],
+        ]);
     }
 
     public static function create(): void
@@ -240,8 +243,11 @@ class OrderController
             'errors' => $form['errors'] ?? [],
             'returnQuery' => self::returnQuery(Flight::request()->query->retour),
         ], 'Modifier la commande #' . $order['id'], [
-            ['label' => 'Commandes', 'url' => '/commandes'],
-            ['label' => 'Commande #' . $order['id'], 'url' => '/commandes/' . (int) $order['id']],
+            ['label' => 'Commandes', 'url' => self::returnUrl(Flight::request()->query->retour)],
+            ['label' => 'Commande #' . $order['id'], 'url' => self::detailUrl(
+                $orderId,
+                self::returnQuery(Flight::request()->query->retour)
+            )],
             ['label' => 'Modifier'],
         ]);
     }
@@ -363,7 +369,7 @@ class OrderController
             'order' => $order,
             'returnQuery' => self::returnQuery(Flight::request()->query->retour),
         ], 'Annuler la commande #' . $order['id'], [
-            ['label' => 'Commandes', 'url' => '/commandes'],
+            ['label' => 'Commandes', 'url' => self::returnUrl(Flight::request()->query->retour)],
             ['label' => 'Commande #' . $order['id'], 'url' => self::detailUrl(
                 (int) $order['id'],
                 self::returnQuery(Flight::request()->query->retour)

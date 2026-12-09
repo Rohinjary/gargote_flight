@@ -59,7 +59,7 @@
 </form>
 
 <?php if ($products === []): ?>
-    <p>Aucun produit ne correspond à ces critères.</p>
+    <p>Aucun produit ne correspond à ces critères. Modifiez la recherche ou réinitialisez les filtres.</p>
 <?php else: ?>
     <p><?= (int) $total ?> résultat(s) · Page <?= (int) $page ?> sur <?= (int) $pages ?></p>
     <?php foreach ($products as $product): ?>

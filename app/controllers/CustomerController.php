@@ -66,11 +66,12 @@ class CustomerController
             return;
         }
 
-        page('clients/show', [
+        $navigation = self::navigation();
+        page('clients/show', $navigation + [
             'customer' => $customer,
             'orders' => $repository->findOrders($customerId),
         ], 'Fiche client', [
-            ['label' => 'Clients', 'url' => '/clients'],
+            ['label' => 'Clients', 'url' => $navigation['listUrl']],
             ['label' => $customer['name']],
         ]);
     }
@@ -167,11 +168,16 @@ class CustomerController
         $form = $_SESSION[$formKey] ?? [];
         unset($_SESSION[$formKey]);
 
-        page('clients/edit', [
+        $navigation = self::navigation();
+        page('clients/edit', $navigation + [
             'customer' => $customer,
             'values' => $form['values'] ?? $customer,
             'errors' => $form['errors'] ?? [],
-        ], 'Modifier le client');
+        ], 'Modifier le client', [
+            ['label' => 'Clients', 'url' => $navigation['listUrl']],
+            ['label' => $customer['name'], 'url' => '/clients/' . (int) $customer['id'] . $navigation['returnSuffix']],
+            ['label' => 'Modifier'],
+        ]);
     }
 
     public static function update(string $id): void
@@ -205,7 +211,7 @@ class CustomerController
             ];
 
             Flash::add('error', 'Corrigez les champs signalés.');
-            Flight::redirect(url($path . '/modifier'), 303);
+            Flight::redirect(url($path . '/modifier' . self::navigation()['returnSuffix']), 303);
             return;
         }
 
@@ -216,7 +222,7 @@ class CustomerController
 
         unset($_SESSION[$formKey]);
         Flash::add('success', 'Les informations du client ont été mises à jour.');
-        Flight::redirect(url($path), 303);
+        Flight::redirect(url($path . self::navigation()['returnSuffix']), 303);
     }
 
     public static function confirmArchive(string $id): void
@@ -230,7 +236,12 @@ class CustomerController
         $customer = self::findActiveCustomer($repository, $id);
 
         if ($customer !== null) {
-            page('clients/archive', ['customer' => $customer], 'Archiver le client');
+            $navigation = self::navigation();
+            page('clients/archive', $navigation + ['customer' => $customer], 'Archiver le client', [
+                ['label' => 'Clients', 'url' => $navigation['listUrl']],
+                ['label' => $customer['name'], 'url' => '/clients/' . (int) $customer['id'] . $navigation['returnSuffix']],
+                ['label' => 'Archiver'],
+            ]);
         }
     }
 
@@ -262,6 +273,20 @@ class CustomerController
 
         unset($_SESSION['customer_edit_form_' . $customerId]);
         Flash::add('success', 'Le client a été archivé. Ses commandes restent dans son historique.');
-        Flight::redirect(url('/clients/' . $customerId), 303);
+        Flight::redirect(url('/clients/' . $customerId . self::navigation()['returnSuffix']), 303);
+    }
+
+    private static function navigation(): array
+    {
+        $raw = Flight::request()->query->retour;
+        parse_str(is_string($raw) ? $raw : '', $params);
+        $allowed = array_flip(['q', 'archive', 'tri', 'sens', 'page']);
+        $filters = array_filter(array_intersect_key($params, $allowed), 'is_string');
+        $query = http_build_query($filters);
+
+        return [
+            'listUrl' => '/clients' . ($query === '' ? '' : '?' . $query),
+            'returnSuffix' => $query === '' ? '' : '?' . http_build_query(['retour' => $query]),
+        ];
     }
 }

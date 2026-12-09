@@ -5,7 +5,7 @@
         <h2 id="category-list-title" class="h4">Liste des catégories</h2>
 
         <?php if ($categories === []): ?>
-            <p>Aucune catégorie n’a été créée.</p>
+            <p>Aucune catégorie n’a été créée. Utilisez le formulaire pour en ajouter une.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table table-striped">

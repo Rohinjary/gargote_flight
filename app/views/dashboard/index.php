@@ -62,7 +62,7 @@
         <h2 id="dashboard-chart-title" class="h4">Ventes par jour</h2>
 
         <?php if ($counts['servie'] === 0): ?>
-            <p>Aucune commande servie pour cette période.</p>
+            <p>Aucune commande servie pour cette période. Choisissez d’autres dates pour consulter les ventes.</p>
         <?php else: ?>
             <?php $scale = max(1, max($dailySales)); ?>
             <div class="table-responsive">

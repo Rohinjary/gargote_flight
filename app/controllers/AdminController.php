@@ -50,7 +50,10 @@ class AdminController
             'user' => $user,
             'roles' => self::ROLES,
             'isOwnAccount' => (int) $user['id'] === Auth::id(),
-        ], 'Fiche utilisateur');
+        ], 'Fiche utilisateur', [
+            ['label' => 'Utilisateurs', 'url' => '/admin/utilisateurs'],
+            ['label' => 'Fiche utilisateur'],
+        ]);
     }
 
     public static function confirmDeactivate(string $id): void
@@ -72,7 +75,11 @@ class AdminController
             return;
         }
 
-        page('admin/deactivate', ['user' => $user], 'Désactiver le compte');
+        page('admin/deactivate', ['user' => $user], 'Désactiver le compte', [
+            ['label' => 'Utilisateurs', 'url' => '/admin/utilisateurs'],
+            ['label' => $user['email'], 'url' => '/admin/utilisateurs/' . (int) $user['id']],
+            ['label' => 'Désactiver'],
+        ]);
     }
 
     public static function changeRole(string $id): void

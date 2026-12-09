@@ -2,7 +2,7 @@
     <h1 id="order-form-title" class="mb-4">Nouvelle commande</h1>
 
     <?php if ($products === []): ?>
-        <p>Aucun produit disponible dans le catalogue.</p>
+        <p>Aucun produit disponible dans le catalogue. Demandez à un gestionnaire de rendre un produit disponible.</p>
     <?php else: ?>
         <form method="post" action="<?= e(url('/commandes')) ?>">
             <?= Csrf::field() ?>

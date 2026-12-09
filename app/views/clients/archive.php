@@ -11,9 +11,9 @@
 
     <?php $customerPath = '/clients/' . (int) $customer['id']; ?>
 
-    <form method="post" action="<?= e(url($customerPath . '/supprimer')) ?>">
+    <form method="post" action="<?= e(url($customerPath . '/supprimer' . $returnSuffix)) ?>">
         <?= Csrf::field() ?>
         <button class="btn btn-danger" type="submit">Confirmer l’archivage</button>
-        <a class="btn btn-link" href="<?= e(url($customerPath)) ?>">Annuler</a>
+        <a class="btn btn-link" href="<?= e(url($customerPath . $returnSuffix)) ?>">Annuler</a>
     </form>
 </section>

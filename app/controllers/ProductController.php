@@ -83,7 +83,10 @@ class ProductController
             'categories' => $repository->categories(),
             'values' => $form['values'] ?? $product,
             'errors' => $form['errors'] ?? [],
-        ], 'Modifier le produit');
+        ], 'Modifier le produit', [
+            ['label' => 'Produits', 'url' => '/produits'],
+            ['label' => 'Modifier le produit'],
+        ]);
     }
 
     public static function update(string $id): void
@@ -146,7 +149,10 @@ class ProductController
         $product = self::findProduct($repository, $id);
 
         if ($product !== null) {
-            page('produits/archive', ['product' => $product], 'Archiver le produit');
+            page('produits/archive', ['product' => $product], 'Archiver le produit', [
+                ['label' => 'Produits', 'url' => '/produits'],
+                ['label' => 'Archiver le produit'],
+            ]);
         }
     }
 

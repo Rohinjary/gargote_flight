@@ -12,10 +12,10 @@
     <?php $customerPath = '/clients/' . (int) $customer['id']; ?>
 
     <div class="mb-4">
-        <a class="btn btn-default" href="<?= e(url($customerPath . '/modifier')) ?>">Modifier</a>
+        <a class="btn btn-default" href="<?= e(url($customerPath . '/modifier' . $returnSuffix)) ?>">Modifier</a>
 
         <?php if ((Auth::user()['role'] ?? null) === 'manager'): ?>
-            <a class="btn btn-link" href="<?= e(url($customerPath . '/supprimer')) ?>">Archiver</a>
+            <a class="btn btn-link" href="<?= e(url($customerPath . '/supprimer' . $returnSuffix)) ?>">Archiver</a>
         <?php endif; ?>
     </div>
 <?php endif; ?>
@@ -61,4 +61,4 @@
     <?php endif; ?>
 </section>
 
-<a href="<?= e(url('/clients')) ?>">Retour à la liste des clients</a>
+<a href="<?= e(url($listUrl)) ?>">Retour à la liste des clients</a>

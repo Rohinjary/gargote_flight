@@ -3,12 +3,12 @@
 
     <?php
     $customerPath = '/clients/' . (int) $customer['id'];
-    $formAction = $customerPath . '/modifier';
+    $formAction = $customerPath . '/modifier' . $returnSuffix;
     $submitLabel = 'Enregistrer les modifications';
     require __DIR__ . '/form.php';
     ?>
 
     <p class="mt-4">
-        <a href="<?= e(url($customerPath)) ?>">Retour à la fiche client</a>
+        <a href="<?= e(url($customerPath . $returnSuffix)) ?>">Retour à la fiche client</a>
     </p>
 </section>

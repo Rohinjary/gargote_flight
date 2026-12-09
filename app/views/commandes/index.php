@@ -45,7 +45,7 @@
 </p>
 
 <?php if ($orders === []): ?>
-    <p>Aucune commande ne correspond à ces critères.</p>
+    <p>Aucune commande ne correspond à ces critères. Modifiez la période ou réinitialisez les filtres.</p>
 <?php else: ?>
     <p><?= (int) $total ?> commande(s) · Page <?= (int) $page ?> sur <?= (int) $pages ?></p>
     <div class="table-responsive">

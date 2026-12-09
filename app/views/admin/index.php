@@ -36,7 +36,7 @@
 </form>
 
 <?php if ($users === []): ?>
-    <p>Aucun utilisateur ne correspond aux filtres.</p>
+    <p>Aucun utilisateur ne correspond aux filtres. Modifiez la recherche ou réinitialisez les filtres.</p>
 <?php else: ?>
     <div class="table-responsive">
         <table class="table table-striped">

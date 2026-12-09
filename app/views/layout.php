@@ -48,7 +48,7 @@
             <nav aria-label="Fil d’Ariane">
                 <ol class="breadcrumb">
                     <?php foreach ($ariane as $item): ?>
-                        <li class="breadcrumb-item">
+                        <li class="breadcrumb-item"<?= empty($item['url']) ? ' aria-current="page"' : '' ?>>
                             <?php if (!empty($item['url'])): ?>
                                 <a href="<?= e(url($item['url'])) ?>"><?= e($item['label']) ?></a>
                             <?php else: ?>
@@ -80,5 +80,6 @@
 
         <?= $content ?? '' ?>
     </main>
+    <script src="<?= e(url('/js/form-feedback.js')) ?>" defer></script>
 </body>
 </html>
