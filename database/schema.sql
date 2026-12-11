@@ -8,6 +8,7 @@ CREATE TABLE users (
     prenom TEXT NOT NULL CHECK (trim(prenom) <> ''),
     email TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (trim(email) <> '' AND email = trim(email)),
     password_hash TEXT NOT NULL,
+    email_verified_at TEXT,
     telephone TEXT,
     role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'manager', 'admin')),
     actif INTEGER NOT NULL DEFAULT 0 CHECK (actif IN (0, 1)),

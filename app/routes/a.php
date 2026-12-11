@@ -16,6 +16,10 @@ require_once __DIR__ . '/../controllers/ProfilController.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
 require_once __DIR__ . '/../controllers/PasswordResetController.php';
 
+require_once __DIR__ . '/../repositories/EmailVerificationRepository.php';
+require_once __DIR__ . '/../services/EmailVerificationService.php';
+require_once __DIR__ . '/../controllers/EmailVerificationController.php';
+
 Flight::route('GET /dashboard', [DashboardController::class, 'index']);
 
 Flight::route('GET /inscription', [AuthController::class, 'showRegister']);
@@ -49,6 +53,12 @@ Flight::route('GET /mot-de-passe-oublie', [PasswordResetController::class, 'show
 Flight::route('POST /mot-de-passe-oublie', [PasswordResetController::class, 'requestLink']);
 Flight::route('GET /reinitialisation', [PasswordResetController::class, 'showReset']);
 Flight::route('POST /reinitialisation', [PasswordResetController::class, 'reset']);
+
+Flight::route('GET /verification-email/renvoyer', [EmailVerificationController::class, 'showResend']);
+Flight::route('POST /verification-email/renvoyer', [EmailVerificationController::class, 'resend']);
+Flight::route('GET /verification-email', [EmailVerificationController::class, 'showConfirm']);
+Flight::route('POST /verification-email', [EmailVerificationController::class, 'confirm']);
+Flight::route('POST /profil/email', [EmailVerificationController::class, 'requestChange']);
 
 Flight::route('GET /accueil', function () {
     if (!Garde::verifier()) {

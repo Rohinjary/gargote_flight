@@ -35,7 +35,7 @@ class UserRepository {
     public function findByEmail(string $email): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, nom, prenom, email, password_hash, role, actif
+            'SELECT id, nom, prenom, email, password_hash, role, actif, email_verified_at
             FROM users WHERE email = :email LIMIT 1'
         );
         $statement->execute(['email' => $email]);
@@ -48,7 +48,7 @@ class UserRepository {
     public function findForSession(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, nom, prenom, email, role, actif, telephone, par_page
+            'SELECT id, nom, prenom, email, role, actif, telephone, par_page, email_verified_at
             FROM users WHERE id = :id'
         );
         $statement->execute(['id' => $id]);
@@ -101,16 +101,19 @@ class UserRepository {
             AND EXISTS (
                 SELECT 1 FROM users AS actor
                 WHERE actor.id = :actor_id AND actor.role = 'admin' AND actor.actif = 1
+                    AND actor.email_verified_at IS NOT NULL
             )
             AND (id <> :actor_id OR COALESCE(:active, actif) = 1)
             AND (
                 role <> 'admin'
                 OR actif = 0
+                OR email_verified_at IS NULL
                 OR (COALESCE(:role, role) = 'admin' AND COALESCE(:active, actif) = 1)
                 OR EXISTS (
                     SELECT 1 FROM users AS other_admin
                     WHERE other_admin.role = 'admin'
                         AND other_admin.actif = 1
+                        AND other_admin.email_verified_at IS NOT NULL
                         AND other_admin.id <> :id
                 )
             )"

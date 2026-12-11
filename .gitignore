@@ -4,6 +4,7 @@ storage/*.sqlite-journal
 storage/*.sqlite-wal
 storage/*.sqlite-shm
 /storage/password-reset-demo.log
+/storage/email-verification-demo.log
 
 # Optionnel : dépendances & fichiers temporaires
 /vendor/

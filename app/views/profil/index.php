@@ -119,3 +119,26 @@ $roles = [
         </section>
     </div>
 </div>
+
+<section class="form-panel mt-4" aria-labelledby="change-email-title">
+    <h2 id="change-email-title" class="h4">Changer mon adresse e-mail</h2>
+    <p>Votre adresse actuelle reste utilisable jusqu’à la confirmation de la nouvelle.</p>
+
+    <form method="post" action="<?= e(url('/profil/email')) ?>">
+        <?= Csrf::field() ?>
+
+        <div class="form-group">
+            <label for="new-email">Nouvelle adresse e-mail</label>
+            <input class="form-control" id="new-email" name="email" type="email"
+                   autocomplete="email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email-current-password">Mot de passe actuel</label>
+            <input class="form-control" id="email-current-password" name="current_password"
+                   type="password" autocomplete="current-password" required>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Envoyer le lien de confirmation</button>
+    </form>
+</section>

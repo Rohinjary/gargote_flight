@@ -16,7 +16,7 @@ class Garde
         $repository = new UserRepository(Flight::db());
         $user = $repository->findForSession($id);
 
-        if ($user === null || (int) $user['actif'] !== 1) {
+        if ($user === null || (int) $user['actif'] !== 1 || $user['email_verified_at'] === null) {
             Auth::logout();
             return false;
         }
