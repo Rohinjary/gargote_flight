@@ -32,6 +32,9 @@
         <button class="btn btn-primary" type="submit">Se connecter</button>
         <a class="btn btn-link" href="<?= e(url('/inscription')) ?>">Créer un compte</a>
     </form>
+    <p>
+        <a href="<?= e(url('/verification-email/renvoyer')) ?>">Renvoyer le lien de vérification</a>
+    </p>
     <p class="mt-4">
         <a href="<?= e(url('/mot-de-passe-oublie')) ?>">Mot de passe oublié ?</a>
     </p>

@@ -52,7 +52,17 @@ class AuthController
 
             if ($service->register($result['values'], $input['password'])) {
                 unset($_SESSION[self::REGISTER_FORM]);
-                Flash::add('success', 'Compte créé. Il doit être activé avant la connexion.');
+                $email = $result['values']['email'];
+                $user = $repo->findByEmail($email);
+                $verification = new EmailVerificationService(
+                    new EmailVerificationRepository(Flight::db())
+                );
+
+                if ($user !== null && $verification->send((int) $user['id'], $email, $email)) {
+                    Flash::add('success', 'Compte créé. Vérifiez votre adresse. Le compte doit aussi être activé par un administrateur.');
+                } else {
+                    Flash::add('warning', 'Compte créé. Utilisez la page de renvoi pour demander un lien de vérification.');
+                }
                 Flight::redirect(url('/inscription'), 303);
                 return;
             }
@@ -113,6 +123,13 @@ class AuthController
             $_SESSION['login_email'] = $email;
             Flash::add('error', 'Connexion impossible. Vérifiez vos identifiants ou contactez un administrateur.');
             Flight::redirect(url('/connexion'), 303);
+            return;
+        }
+
+        if ($user['email_verified_at'] === null) {
+            $_SESSION['login_email'] = $email;
+            Flash::add('warning', 'Vérifiez votre adresse e-mail avant de vous connecter.');
+            Flight::redirect(url('/verification-email/renvoyer'), 303);
             return;
         }
 

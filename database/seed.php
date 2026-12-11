@@ -25,7 +25,13 @@ function initDatabase(string $dbPath): void
             }
         }
 
-        if ($hasIdempotencyKey && $hasIdempotencyIndex) {
+        $userColumns = $pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        $hasVerifiedAt = in_array('email_verified_at', $userColumns, true);
+        $hasVerificationTable = (bool) $pdo->query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'email_verifications'"
+        )->fetchColumn();
+
+        if ($hasIdempotencyKey && $hasIdempotencyIndex && $hasVerifiedAt && $hasVerificationTable) {
             return;
         }
 
@@ -40,6 +46,18 @@ function initDatabase(string $dbPath): void
                     'CREATE UNIQUE INDEX idx_orders_idempotency_key
                      ON orders(idempotency_key)'
                 );
+            }
+
+            if (!$hasVerifiedAt) {
+                $pdo->exec('ALTER TABLE users ADD COLUMN email_verified_at TEXT');
+                $pdo->exec(
+                    "UPDATE users SET email_verified_at = CURRENT_TIMESTAMP
+                     WHERE email IN ('user@gargote.test', 'manager@gargote.test', 'admin@gargote.test')"
+                );
+            }
+
+            if (!$hasVerificationTable) {
+                $pdo->exec(file_get_contents(__DIR__ . '/email_verification.sql'));
             }
 
             $pdo->commit();
@@ -75,6 +93,7 @@ function initDatabase(string $dbPath): void
 
         // Création des tables
         $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
+        $pdo->exec(file_get_contents(__DIR__ . '/email_verification.sql'));
         $pdo->exec(file_get_contents(__DIR__ . '/password_reset.sql'));
 
         // Insertion des données

@@ -9,6 +9,8 @@ INSERT INTO users (id, nom, prenom, email, password_hash, role, actif) VALUES
 (2, 'Demo', 'Gestionnaire', 'manager@gargote.test', '$2y$12$fuPZZkzVMfe4fkoLSLQyVufqbNosneU//cU.KOW.W9F30Po2tckL2', 'manager', 1),
 (3, 'Demo', 'Admin', 'admin@gargote.test', '$2y$12$fuPZZkzVMfe4fkoLSLQyVufqbNosneU//cU.KOW.W9F30Po2tckL2', 'admin', 1);
 
+UPDATE users SET email_verified_at = CURRENT_TIMESTAMP WHERE id IN (1, 2, 3);
+
 INSERT INTO customers (id, name, phone) VALUES
 (1, 'Client de passage', NULL),
 (2, 'Client Demo A', NULL),
