@@ -1,17 +1,20 @@
 <?php
 
 require_once __DIR__ . '/../repositories/UserRepository.php';
+require_once __DIR__ . '/../repositories/CustomerRepository.php';
+require_once __DIR__ . '/../repositories/DashboardRepository.php';
+require_once __DIR__ . '/../repositories/PasswordResetRepository.php';
+
 require_once __DIR__ . '/../services/Validator.php';
 require_once __DIR__ . '/../services/UserService.php';
-require_once __DIR__ . '/../controllers/AuthController.php';
-require_once __DIR__ . '/../repositories/CustomerRepository.php';
 require_once __DIR__ . '/../services/CustomerValidator.php';
+
+require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/AdminController.php';
 require_once __DIR__ . '/../controllers/ProfilController.php';
-
-require_once __DIR__ . '/../repositories/DashboardRepository.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
+require_once __DIR__ . '/../controllers/PasswordResetController.php';
 
 Flight::route('GET /dashboard', [DashboardController::class, 'index']);
 
@@ -41,6 +44,11 @@ Flight::route('GET /admin/utilisateurs/@id', [AdminController::class, 'show']);
 Flight::route('GET /profil', [ProfilController::class, 'show']);
 Flight::route('POST /profil', [ProfilController::class, 'update']);
 Flight::route('POST /profil/mot-de-passe', [ProfilController::class, 'changePassword']);
+
+Flight::route('GET /mot-de-passe-oublie', [PasswordResetController::class, 'showRequest']);
+Flight::route('POST /mot-de-passe-oublie', [PasswordResetController::class, 'requestLink']);
+Flight::route('GET /reinitialisation', [PasswordResetController::class, 'showReset']);
+Flight::route('POST /reinitialisation', [PasswordResetController::class, 'reset']);
 
 Flight::route('GET /accueil', function () {
     if (!Garde::verifier()) {

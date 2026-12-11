@@ -75,6 +75,7 @@ function initDatabase(string $dbPath): void
 
         // Création des tables
         $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
+        $pdo->exec(file_get_contents(__DIR__ . '/password_reset.sql'));
 
         // Insertion des données
         $pdo->exec(file_get_contents(__DIR__ . '/seed.sql'));
