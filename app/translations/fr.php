@@ -53,4 +53,5 @@ return [
     'Connexion Internet perdue.' => 'Connexion Internet perdue.',
     'Connexion Internet rétablie.' => 'Connexion Internet rétablie.',
     'Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.' => 'Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.',
+    'Réessayer' => 'Réessayer', 'Envoi en cours…' => 'Envoi en cours…',
 ];

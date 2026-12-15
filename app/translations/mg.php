@@ -50,4 +50,5 @@ return [
     'Connexion Internet perdue.' => 'Tapaka ny fifandraisana amin’ny Internet.',
     'Connexion Internet rétablie.' => 'Miverina ny fifandraisana amin’ny Internet.',
     'Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.' => 'Tsy misy Internet. Voatahiry ny angona nampidirinao; avereno ny fifandraisana alohan’ny handefasana.',
+    'Réessayer' => 'Andramo indray', 'Envoi en cours…' => 'Efa alefa…',
 ];
