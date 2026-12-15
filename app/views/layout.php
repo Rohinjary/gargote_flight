@@ -39,6 +39,7 @@
 
             <?php if ($currentUser !== null): ?>
                 <a class="navbar-text" href="<?= e(url('/profil')) ?>"<?= $currentPath === '/profil' ? ' aria-current="page"' : '' ?>>Mon profil</a>
+                <a class="navbar-text" href="<?= e(url('/preferences')) ?>"<?= $currentPath === '/preferences' ? ' aria-current="page"' : '' ?>>Préférences</a>
                 <form class="navbar-form navbar-right" method="post" action="<?= e(url('/deconnexion')) ?>">
                     <?= Csrf::field() ?>
                     <button class="btn btn-default" type="submit">Se déconnecter</button>
