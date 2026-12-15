@@ -11,9 +11,9 @@ class Garde
             return false;
         }
 
-        require_once __DIR__ . '/../repositories/UserRepository.php';
+        require_once __DIR__ . '/../Models/User.php';
 
-        $repository = new UserRepository(Flight::db());
+        $repository = new User(Flight::db());
         $user = $repository->findForSession($id);
 
         if ($user === null || (int) $user['actif'] !== 1 || $user['email_verified_at'] === null) {
