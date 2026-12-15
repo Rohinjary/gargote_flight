@@ -33,6 +33,9 @@ INSERT INTO products (id, category_id, name, description, price, available) VALU
 
 -- Dates relatives : le tableau de bord dispose de ventes recentes.
 -- Toutes les dates sont en UTC (format SQLite YYYY-MM-DD HH:MM:SS).
+-- Quantites fictives du catalogue de demonstration.
+UPDATE products SET stock_quantity = CASE id WHEN 1 THEN 3 WHEN 7 THEN 0 ELSE 12 END;
+
 INSERT INTO orders (id, customer_id, user_id, created_at) VALUES
 (1, 1, 1, datetime('now', '-2 days')),
 (2, 2, 1, datetime('now', '-1 day')),

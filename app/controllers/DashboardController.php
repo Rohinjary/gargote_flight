@@ -57,6 +57,8 @@ class DashboardController
 
         page('dashboard/index', [
             'createdToday' => $createdToday,
+            'lowStockCount' => (new ProductRepository(Flight::db()))->countLowStock(),
+            'overdueCount' => (new OrderRepository(Flight::db()))->countOverdue(),
             'from' => is_string($fromInput) ? $fromInput : '',
             'to' => is_string($toInput) ? $toInput : '',
             'today' => $today->format('Y-m-d'),

@@ -41,6 +41,9 @@ function initDatabase(string $dbPath): void
              WHERE type = 'trigger' AND name = 'user_preferences_after_user_insert'"
         )->fetchColumn();
 
+        $productColumns = $pdo->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        $hasStockQuantity = in_array('stock_quantity', $productColumns, true);
+
         if (
             $hasIdempotencyKey
             && $hasIdempotencyIndex
@@ -49,6 +52,7 @@ function initDatabase(string $dbPath): void
             && $hasOrderStatusHistory
             && $hasUserPreferences
             && $hasUserPreferencesTrigger
+            && $hasStockQuantity
         ) {
             return;
         }
@@ -84,6 +88,13 @@ function initDatabase(string $dbPath): void
 
             if (!$hasUserPreferences || !$hasUserPreferencesTrigger) {
                 $pdo->exec(file_get_contents(__DIR__ . '/user_preferences.sql'));
+            }
+          
+            if (!$hasStockQuantity) {
+                $pdo->exec(
+                    "ALTER TABLE products ADD COLUMN stock_quantity INTEGER
+                     CHECK (stock_quantity IS NULL OR (typeof(stock_quantity) = 'integer' AND stock_quantity >= 0))"
+                );
             }
 
             $pdo->commit();

@@ -34,6 +34,13 @@
         <input class="form-control" id="order-date-to" name="au" type="date" value="<?= e($filters['au']) ?>">
     </div>
 
+    <div class="form-group">
+        <label>
+            <input type="checkbox" name="retard" value="1" <?= $filters['retard'] === '1' ? 'checked' : '' ?>>
+            En retard seulement
+        </label>
+    </div>
+
     <div class="customer-filter-actions">
         <button class="btn btn-primary" type="submit">Filtrer</button>
         <a class="btn btn-link" href="<?= e(url('/commandes')) ?>">Réinitialiser</a>

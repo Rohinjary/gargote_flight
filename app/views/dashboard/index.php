@@ -1,5 +1,32 @@
 <h1 class="mb-4"><?= e(t('Tableau de bord')) ?></h1>
 
+<section class="mb-4" aria-labelledby="dashboard-alerts-title">
+    <h2 id="dashboard-alerts-title" class="h4">Alertes en cours</h2>
+    <p class="text-muted">Ces alertes reflètent la situation actuelle, quelle que soit la période sélectionnée.</p>
+
+    <?php if ($lowStockCount === 0 && $overdueCount === 0): ?>
+        <p>Aucune alerte de stock bas ou de commande en retard.</p>
+    <?php endif; ?>
+
+    <?php if ($lowStockCount > 0): ?>
+        <p class="alert alert-warning">
+            <span aria-hidden="true">⚠</span>
+            <strong>Stock bas.</strong>
+            <a class="alert-link" href="<?= e(url('/produits?stock=bas')) ?>"><?= $lowStockCount ?> produit(s)</a>
+            avec <?= ProductRepository::LOW_STOCK_THRESHOLD ?> unités ou moins.
+        </p>
+    <?php endif; ?>
+
+    <?php if ($overdueCount > 0): ?>
+        <p class="alert alert-warning">
+            <span aria-hidden="true">⏱</span>
+            <strong>Commandes en retard.</strong>
+            <a class="alert-link" href="<?= e(url('/commandes?etat=en_cours&retard=1')) ?>"><?= $overdueCount ?> commande(s)</a>
+            en cours depuis au moins <?= OrderRepository::OVERDUE_MINUTES ?> minutes.
+        </p>
+    <?php endif; ?>
+</section>
+
 <dl class="dashboard-indicators mb-4">
     <div>
         <dt><?= e(t('Commandes créées aujourd’hui')) ?></dt>
