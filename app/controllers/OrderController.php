@@ -334,7 +334,7 @@ class OrderController
             Flight::halt(404, 'Commande introuvable.');
             return;
         }
-        if ($order['status'] !== 'en_cours' || !$repository->serve($orderId, (int) Auth::id())) {
+        if ($order['status'] !== 'en_cours' || !$repository->serve($orderId)) {
             Flight::halt(409, 'Seule une commande en cours peut être servie.');
             return;
         }
@@ -413,7 +413,7 @@ class OrderController
             return;
         }
 
-        if (!$repository->cancel((int) $order['id'], $reason, (int) Auth::id())) {
+        if (!$repository->cancel((int) $order['id'], $reason)) {
             Flight::halt(409, 'La commande n’est plus en cours; elle ne peut pas être annulée.');
             return;
         }
