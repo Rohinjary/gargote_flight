@@ -30,8 +30,17 @@ function initDatabase(string $dbPath): void
         $hasVerificationTable = (bool) $pdo->query(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'email_verifications'"
         )->fetchColumn();
+        $hasOrderStatusHistory = (bool) $pdo->query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'order_status_history'"
+        )->fetchColumn();
 
-        if ($hasIdempotencyKey && $hasIdempotencyIndex && $hasVerifiedAt && $hasVerificationTable) {
+        if (
+            $hasIdempotencyKey
+            && $hasIdempotencyIndex
+            && $hasVerifiedAt
+            && $hasVerificationTable
+            && $hasOrderStatusHistory
+        ) {
             return;
         }
 
@@ -58,6 +67,10 @@ function initDatabase(string $dbPath): void
 
             if (!$hasVerificationTable) {
                 $pdo->exec(file_get_contents(__DIR__ . '/email_verification.sql'));
+            }
+
+            if (!$hasOrderStatusHistory) {
+                $pdo->exec(file_get_contents(__DIR__ . '/order_status_history.sql'));
             }
 
             $pdo->commit();

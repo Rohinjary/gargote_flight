@@ -205,6 +205,15 @@ class OrderRepository
             ]);
             $orderId = (int) $this->pdo->lastInsertId();
 
+            $historyStatement = $this->pdo->prepare(
+                "INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+                 VALUES (:order_id, NULL, 'en_cours', :user_id)"
+            );
+            $historyStatement->execute([
+                'order_id' => $orderId,
+                'user_id' => $userId,
+            ]);
+
             $lineStatement = $this->pdo->prepare(
                 'INSERT INTO order_lines
                     (order_id, product_id, product_name, quantity, unit_price)
@@ -305,6 +314,22 @@ class OrderRepository
              FROM order_lines
              WHERE order_id = :order_id
              ORDER BY id'
+        );
+        $statement->execute(['order_id' => $orderId]);
+
+        return $statement->fetchAll();
+    }
+
+    public function statusHistoryForOrder(int $orderId): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT history.old_status, history.new_status,
+                    datetime(history.changed_at, '+3 hours') AS changed_at,
+                    actor.prenom || ' ' || actor.nom AS user_name
+             FROM order_status_history AS history
+             JOIN users AS actor ON actor.id = history.user_id
+             WHERE history.order_id = :order_id
+             ORDER BY history.changed_at, history.id"
         );
         $statement->execute(['order_id' => $orderId]);
 
@@ -428,42 +453,86 @@ class OrderRepository
         return $name === false ? null : ['name' => $name];
     }
 
-    public function serve(int $orderId): bool
+    public function serve(int $orderId, int $userId): bool
     {
-        $statement = $this->pdo->prepare(
-            "UPDATE orders
-             SET status = 'servie',
-                 served_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id
-               AND status = 'en_cours'
-               AND deleted_at IS NULL
-               AND created_at <= CURRENT_TIMESTAMP"
-        );
-        $statement->execute(['id' => $orderId]);
+        $this->pdo->beginTransaction();
+        try {
+            $statement = $this->pdo->prepare(
+                "UPDATE orders
+                 SET status = 'servie',
+                     served_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id
+                   AND status = 'en_cours'
+                   AND deleted_at IS NULL
+                   AND created_at <= CURRENT_TIMESTAMP"
+            );
+            $statement->execute(['id' => $orderId]);
+            if ($statement->rowCount() !== 1) {
+                $this->pdo->commit();
+                return false;
+            }
 
-        return $statement->rowCount() === 1;
+            $historyStatement = $this->pdo->prepare(
+                "INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+                 VALUES (:order_id, 'en_cours', 'servie', :user_id)"
+            );
+            $historyStatement->execute([
+                'order_id' => $orderId,
+                'user_id' => $userId,
+            ]);
+
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
     }
 
-    public function cancel(int $orderId, string $reason): bool
+    public function cancel(int $orderId, string $reason, int $userId): bool
     {
-        $statement = $this->pdo->prepare(
-            "UPDATE orders
-             SET status = 'annulee',
-                 cancelled_at = CURRENT_TIMESTAMP,
-                 cancellation_reason = :reason,
-                 deleted_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id
-               AND status = 'en_cours'
-               AND deleted_at IS NULL
-               AND created_at <= CURRENT_TIMESTAMP"
-        );
-        $statement->execute([
-            'id' => $orderId,
-            'reason' => $reason,
-        ]);
+        $this->pdo->beginTransaction();
+        try {
+            $statement = $this->pdo->prepare(
+                "UPDATE orders
+                 SET status = 'annulee',
+                     cancelled_at = CURRENT_TIMESTAMP,
+                     cancellation_reason = :reason,
+                     deleted_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id
+                   AND status = 'en_cours'
+                   AND deleted_at IS NULL
+                   AND created_at <= CURRENT_TIMESTAMP"
+            );
+            $statement->execute([
+                'id' => $orderId,
+                'reason' => $reason,
+            ]);
+            if ($statement->rowCount() !== 1) {
+                $this->pdo->commit();
+                return false;
+            }
 
-        return $statement->rowCount() === 1;
+            $historyStatement = $this->pdo->prepare(
+                "INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+                 VALUES (:order_id, 'en_cours', 'annulee', :user_id)"
+            );
+            $historyStatement->execute([
+                'order_id' => $orderId,
+                'user_id' => $userId,
+            ]);
+
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
     }
 }
