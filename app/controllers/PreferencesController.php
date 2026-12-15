@@ -39,7 +39,9 @@ class PreferencesController
         $language = Flight::request()->data->language;
         $enabled = Flight::request()->data->notifications_enabled;
         if (!is_string($language) || !in_array($language, ['fr', 'mg'], true)) {
-            $language = app_language();
+            Flash::add('error', 'Choisissez une langue valide.');
+            Flight::redirect(url('/preferences'), 303);
+            return;
         }
         if (!is_string($enabled) || !in_array($enabled, ['0', '1'], true)) {
             Flash::add('error', 'Choisissez si vous souhaitez recevoir les notifications.');
@@ -48,8 +50,7 @@ class PreferencesController
         }
 
         $repository = new UserPreferenceRepository(Flight::db());
-        if (!$repository->updateNotifications((int) Auth::id(), $enabled === '1')
-            || !$repository->updateLanguage((int) Auth::id(), $language)) {
+        if (!$repository->updatePreferences((int) Auth::id(), $language, $enabled === '1')) {
             Flash::add('error', 'Vos préférences n’ont pas pu être enregistrées. Réessayez.');
             Flight::redirect(url('/preferences'), 303);
             return;

@@ -48,4 +48,5 @@ return [
     'La commande a été marquée comme servie.' => 'La commande a été marquée comme servie.',
     'Corrigez les champs signalés pour créer votre compte.' => 'Corrigez les champs signalés pour créer votre compte.',
     'Compte créé. Vérifiez votre adresse. Le compte doit aussi être activé par un administrateur.' => 'Compte créé. Vérifiez votre adresse. Le compte doit aussi être activé par un administrateur.',
+    'Choisissez une langue valide.' => 'Choisissez une langue valide.',
 ];
