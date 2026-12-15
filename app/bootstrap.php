@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../database/seed.php';
+require_once __DIR__ . '/../database/audit.php';
 
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/core/Flash.php';
@@ -26,6 +27,7 @@ Flight::register('db', 'PDO', [
     ]
 ], function ($pdo) {
     $pdo->exec('PRAGMA foreign_keys = ON;');
+    initAuditLog($pdo);
 });
 
 Flight::set('flight.views.path', __DIR__ . '/views');

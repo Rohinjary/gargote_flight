@@ -93,6 +93,7 @@ function initDatabase(string $dbPath): void
 
         // Création des tables
         $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
+        $pdo->exec(file_get_contents(__DIR__ . '/audit_log.sql'));
         $pdo->exec(file_get_contents(__DIR__ . '/email_verification.sql'));
         $pdo->exec(file_get_contents(__DIR__ . '/password_reset.sql'));
 

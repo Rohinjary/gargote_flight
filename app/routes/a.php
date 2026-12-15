@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../repositories/UserRepository.php';
+require_once __DIR__ . '/../repositories/AuditLogRepository.php';
 require_once __DIR__ . '/../repositories/CustomerRepository.php';
 require_once __DIR__ . '/../repositories/DashboardRepository.php';
 require_once __DIR__ . '/../repositories/PasswordResetRepository.php';
@@ -12,6 +13,7 @@ require_once __DIR__ . '/../services/CustomerValidator.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/AdminController.php';
+require_once __DIR__ . '/../controllers/AuditLogController.php';
 require_once __DIR__ . '/../controllers/ProfilController.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
 require_once __DIR__ . '/../controllers/PasswordResetController.php';
@@ -38,6 +40,7 @@ Flight::route('GET /clients/@id/supprimer', [CustomerController::class, 'confirm
 Flight::route('POST /clients/@id/supprimer', [CustomerController::class, 'archive']);
 Flight::route('GET /clients/@id', [CustomerController::class, 'show']);
 
+Flight::route('GET /admin/journal', [AuditLogController::class, 'index']);
 Flight::route('GET /admin/utilisateurs', [AdminController::class, 'index']);
 Flight::route('POST /admin/utilisateurs/@id/role', [AdminController::class, 'changeRole']);
 Flight::route('POST /admin/utilisateurs/@id/activer', [AdminController::class, 'activate']);
