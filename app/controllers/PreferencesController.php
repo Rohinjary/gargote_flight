@@ -17,7 +17,7 @@ class PreferencesController
             return;
         }
 
-        page('preferences/index', ['preferences' => $preferences], 'Mes préférences', [
+        page('preferences/index', ['preferences' => $preferences], t('Mes préférences'), [
             ['label' => 'Mon profil', 'url' => '/profil'],
             ['label' => 'Mes préférences'],
         ]);
@@ -36,7 +36,11 @@ class PreferencesController
             return;
         }
 
+        $language = Flight::request()->data->language;
         $enabled = Flight::request()->data->notifications_enabled;
+        if (!is_string($language) || !in_array($language, ['fr', 'mg'], true)) {
+            $language = app_language();
+        }
         if (!is_string($enabled) || !in_array($enabled, ['0', '1'], true)) {
             Flash::add('error', 'Choisissez si vous souhaitez recevoir les notifications.');
             Flight::redirect(url('/preferences'), 303);
@@ -44,13 +48,15 @@ class PreferencesController
         }
 
         $repository = new UserPreferenceRepository(Flight::db());
-        if (!$repository->updateNotifications((int) Auth::id(), $enabled === '1')) {
+        if (!$repository->updateNotifications((int) Auth::id(), $enabled === '1')
+            || !$repository->updateLanguage((int) Auth::id(), $language)) {
             Flash::add('error', 'Vos préférences n’ont pas pu être enregistrées. Réessayez.');
             Flight::redirect(url('/preferences'), 303);
             return;
         }
 
-        Flash::add('success', 'Vos préférences ont été enregistrées.');
+        $_SESSION['app_language'] = $language;
+        Flash::add('success', t('Vos préférences ont été enregistrées.'));
         Flight::redirect(url('/preferences'), 303);
     }
 }

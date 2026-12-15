@@ -34,4 +34,20 @@ class UserPreferenceRepository
 
         return $statement->rowCount() === 1;
     }
+
+    public function updateLanguage(int $userId, string $language): bool
+    {
+        if (!in_array($language, ['fr', 'mg'], true)) {
+            return false;
+        }
+        $statement = $this->pdo->prepare(
+            'UPDATE user_preferences SET language = :language WHERE user_id = :user_id'
+        );
+        $statement->execute(['language' => $language, 'user_id' => $userId]);
+        if ($statement->rowCount() === 1) {
+            return true;
+        }
+        $preference = $this->findForUser($userId);
+        return $preference !== null && $preference['language'] === $language;
+    }
 }

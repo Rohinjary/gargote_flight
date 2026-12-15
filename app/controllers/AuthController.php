@@ -136,8 +136,11 @@ class AuthController
         }
 
         unset($_SESSION['login_email']);
+        $preference = (new UserPreferenceRepository(Flight::db()))->findForUser((int) $user['id']);
+        $_SESSION['app_language'] = in_array($preference['language'] ?? null, ['fr', 'mg'], true)
+            ? $preference['language'] : 'fr';
         Auth::login($user);
-        Flash::add('success', 'Vous êtes connecté.');
+        Flash::add('success', t('Vous êtes connecté.'));
         Flight::redirect(url('/accueil'), 303);
     }
 

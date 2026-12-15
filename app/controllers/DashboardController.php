@@ -27,11 +27,11 @@ class DashboardController
         $error = '';
 
         if ($from === null || $to === null) {
-            $error = 'Saisissez deux dates valides.';
+            $error = t('Saisissez deux dates valides.');
         } elseif ($from > $to) {
-            $error = 'La date de début doit précéder ou égaler la date de fin.';
+            $error = t('La date de début doit précéder ou égaler la date de fin.');
         } elseif ($to >= $from->modify('+31 days')) {
-            $error = 'Choisissez une période de 31 jours maximum.';
+            $error = t('Choisissez une période de 31 jours maximum.');
         }
 
         $counts = ['en_cours' => 0, 'servie' => 0, 'annulee' => 0];

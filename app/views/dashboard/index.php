@@ -1,29 +1,29 @@
-<h1 class="mb-4">Tableau de bord</h1>
+<h1 class="mb-4"><?= e(t('Tableau de bord')) ?></h1>
 
 <dl class="dashboard-indicators mb-4">
     <div>
-        <dt>Commandes créées aujourd’hui</dt>
+        <dt><?= e(t('Commandes créées aujourd’hui')) ?></dt>
         <dd><?= $createdToday ?></dd>
     </div>
 </dl>
 
 <form method="get" action="<?= e(url('/dashboard')) ?>" class="customer-filters mb-4"
-      aria-label="Période du tableau de bord">
+      aria-label="<?= e(t('Période du tableau de bord')) ?>">
     <div class="form-group">
-        <label for="dashboard-from">Du</label>
+        <label for="dashboard-from"><?= e(t('Du')) ?></label>
         <input class="form-control" id="dashboard-from" name="du" type="date"
                value="<?= e($from) ?>" required>
     </div>
     <div class="form-group">
-        <label for="dashboard-to">Au</label>
+        <label for="dashboard-to"><?= e(t('Au')) ?></label>
         <input class="form-control" id="dashboard-to" name="au" type="date"
                value="<?= e($to) ?>" required>
     </div>
     <div class="customer-filter-actions">
-        <button class="btn btn-primary" type="submit">Appliquer</button>
+        <button class="btn btn-primary" type="submit"><?= e(t('Appliquer')) ?></button>
         <a class="btn btn-link"
            href="<?= e(url('/dashboard?' . http_build_query(['du' => $today, 'au' => $today]))) ?>">
-            Aujourd’hui
+            <?= e(t('Aujourd’hui')) ?>
         </a>
     </div>
 </form>
@@ -31,21 +31,21 @@
 <?php if ($error !== ''): ?>
     <div class="alert alert-danger" role="alert"><?= e($error) ?></div>
 <?php else: ?>
-    <h2 class="h4">Indicateurs de la période</h2>
+    <h2 class="h4"><?= e(t('Indicateurs de la période')) ?></h2>
     <dl class="dashboard-indicators mb-4">
         <div>
-            <dt>Chiffre d’affaires des commandes servies</dt>
+            <dt><?= e(t('Chiffre d’affaires des commandes servies')) ?></dt>
             <dd><?= number_format($sales, 0, ',', ' ') ?> Ar</dd>
         </div>
         <div>
-            <dt>Panier moyen des commandes servies</dt>
+            <dt><?= e(t('Panier moyen des commandes servies')) ?></dt>
             <dd><?= number_format($average, 0, ',', ' ') ?> Ar</dd>
         </div>
     </dl>
 
     <section class="mb-4" aria-labelledby="dashboard-status-title">
-        <h2 id="dashboard-status-title" class="h4">Commandes par état</h2>
-        <?php $labels = ['en_cours' => 'En attente (en cours)', 'servie' => 'Servies', 'annulee' => 'Annulées']; ?>
+        <h2 id="dashboard-status-title" class="h4"><?= e(t('Commandes par état')) ?></h2>
+        <?php $labels = ['en_cours' => t('En attente (en cours)'), 'servie' => t('Servies'), 'annulee' => t('Annulées')]; ?>
 
         <ul class="list-group">
             <?php foreach ($labels as $status => $label): ?>
@@ -59,19 +59,19 @@
     </section>
 
     <section aria-labelledby="dashboard-chart-title">
-        <h2 id="dashboard-chart-title" class="h4">Ventes par jour</h2>
+        <h2 id="dashboard-chart-title" class="h4"><?= e(t('Ventes par jour')) ?></h2>
 
         <?php if ($counts['servie'] === 0): ?>
-            <p>Aucune commande servie pour cette période. Choisissez d’autres dates pour consulter les ventes.</p>
+            <p><?= e(t('Aucune commande servie pour cette période. Choisissez d’autres dates pour consulter les ventes.')) ?></p>
         <?php else: ?>
             <?php $scale = max(1, max($dailySales)); ?>
             <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
-                            <th scope="col">Jour</th>
-                            <th scope="col">Ventes</th>
-                            <th scope="col">Montant</th>
+                            <th scope="col"><?= e(t('Jour')) ?></th>
+                            <th scope="col"><?= e(t('Ventes')) ?></th>
+                            <th scope="col"><?= e(t('Montant')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
