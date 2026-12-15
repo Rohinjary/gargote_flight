@@ -5,6 +5,12 @@ require_once __DIR__ . '/OrderReporting.php';
 
 class Order
 {
+    public const ATTRIBUTES = 'orders.id, orders.customer_id, orders.user_id, orders.status,
+        orders.created_at, orders.updated_at, orders.served_at, orders.cancelled_at,
+        orders.cancellation_reason, orders.deleted_at';
+
+    public const LINE_ATTRIBUTES = 'product_id, product_name, quantity, unit_price';
+
     private const PER_PAGE = 10;
 
     public const OVERDUE_MINUTES = 30;
@@ -292,10 +298,9 @@ class Order
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT orders.id, orders.status, orders.created_at,
-                    orders.cancelled_at, orders.cancellation_reason, orders.deleted_at,
-                    customers.id AS customer_id, customers.name AS customer_name,
-                    users.id AS user_id, users.nom AS user_nom, users.prenom AS user_prenom,
+            'SELECT ' . self::ATTRIBUTES . ',
+                    customers.name AS customer_name,
+                    users.nom AS user_nom, users.prenom AS user_prenom,
                     COALESCE(SUM(order_lines.quantity * order_lines.unit_price), 0) AS total
              FROM orders
              JOIN customers ON customers.id = orders.customer_id
@@ -315,7 +320,7 @@ class Order
     public function findLines(int $orderId): array
     {
         $statement = $this->pdo->prepare(
-            'SELECT product_id, product_name, quantity, unit_price,
+            'SELECT ' . self::LINE_ATTRIBUTES . ',
                     quantity * unit_price AS subtotal
              FROM order_lines
              WHERE order_id = :order_id

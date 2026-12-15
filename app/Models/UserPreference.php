@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 class UserPreference
 {
+    public const ATTRIBUTES = 'user_id, language, notifications_enabled';
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -10,7 +12,7 @@ class UserPreference
     public function findForUser(int $userId): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT language, notifications_enabled
+            'SELECT ' . self::ATTRIBUTES . '
              FROM user_preferences
              WHERE user_id = :user_id'
         );

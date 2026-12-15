@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 class Catalog
 {
+    public const ATTRIBUTES = 'products.id, products.name, products.description, products.price,
+        products.available';
+
     private const PER_PAGE = 10;
 
     public function __construct(private PDO $pdo)
@@ -69,8 +72,7 @@ class Catalog
         $order = $direction === 'desc' ? 'DESC' : 'ASC';
 
         $statement = $this->pdo->prepare(
-            "SELECT products.id, products.name, products.description, products.price,
-                    products.available, products.category_id, categories.name AS category
+            "SELECT " . self::ATTRIBUTES . ", products.category_id, categories.name AS category
              $from
              $where
              ORDER BY $sortColumn $order, products.name COLLATE NOCASE ASC, products.id ASC
@@ -100,8 +102,7 @@ class Catalog
     public function findProduct(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT products.id, products.name, products.description, products.price,
-                    products.available, categories.name AS category
+            'SELECT ' . self::ATTRIBUTES . ', categories.name AS category
              FROM products
              JOIN categories ON categories.id = products.category_id
              WHERE products.id = :id

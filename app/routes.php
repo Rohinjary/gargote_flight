@@ -7,7 +7,6 @@ require_once __DIR__ . '/Models/Category.php';
 require_once __DIR__ . '/Models/Customer.php';
 require_once __DIR__ . '/Models/Dashboard.php';
 require_once __DIR__ . '/Models/EmailVerification.php';
-require_once __DIR__ . '/Models/Journal.php';
 require_once __DIR__ . '/Models/Order.php';
 require_once __DIR__ . '/Models/OrderReporting.php';
 require_once __DIR__ . '/Models/PasswordReset.php';

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 class EmailVerification
 {
+    private const TOKEN_ATTRIBUTES = 'user_id, current_email, target_email, token_hash, expires_at, sent_at';
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -16,7 +18,7 @@ class EmailVerification
     ): bool {
         $statement = $this->pdo->prepare(
             'INSERT INTO email_verifications
-                (user_id, current_email, target_email, token_hash, expires_at, sent_at)
+                (' . self::TOKEN_ATTRIBUTES . ')
              SELECT id, email, :target_email, :token_hash, :expires_at, :sent_at
              FROM users
              WHERE id = :id AND email = :current_email

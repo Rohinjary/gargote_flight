@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 class Customer
 {
+    public const ATTRIBUTES = 'id, name, phone, created_at, updated_at, deleted_at';
+    private const LIST_ATTRIBUTES = 'id, name, phone, deleted_at';
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -45,7 +48,7 @@ class Customer
         $page = min(max(1, $page), $pages);
 
         $statement = $this->pdo->prepare(
-            "SELECT id, name, phone, deleted_at
+            "SELECT " . self::LIST_ATTRIBUTES . "
             FROM customers $where
             ORDER BY $column COLLATE NOCASE $order, id ASC
             LIMIT :limit OFFSET :offset"
@@ -70,7 +73,7 @@ class Customer
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, name, phone, deleted_at FROM customers WHERE id = :id'
+            'SELECT ' . self::ATTRIBUTES . ' FROM customers WHERE id = :id'
         );
         $statement->execute(['id' => $id]);
 

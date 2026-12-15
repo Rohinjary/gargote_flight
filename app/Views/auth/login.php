@@ -1,4 +1,4 @@
-<section class="form-panel" aria-labelledby="login-title">
+<section class="form-panel login-panel" aria-labelledby="login-title">
     <h1 id="login-title" class="mb-4"><?= e(t('Connexion')) ?></h1>
 
     <form method="post" action="<?= e(url('/connexion')) ?>">
@@ -29,13 +29,13 @@
             >
         </div>
 
-        <button class="btn btn-primary" type="submit"><?= e(t('Se connecter')) ?></button>
-        <a class="btn btn-link" href="<?= e(url('/inscription')) ?>"><?= e(t('Créer un compte')) ?></a>
+        <div class="login-actions">
+            <button class="btn btn-primary" type="submit"><?= e(t('Se connecter')) ?></button>
+            <a class="btn btn-link" href="<?= e(url('/inscription')) ?>"><?= e(t('Créer un compte')) ?></a>
+        </div>
     </form>
-    <p>
-        <a href="<?= e(url('/verification-email/renvoyer')) ?>"><?= e(t('Renvoyer le lien de vérification')) ?></a>
-    </p>
-    <p class="mt-4">
+    <div class="login-help">
         <a href="<?= e(url('/mot-de-passe-oublie')) ?>"><?= e(t('Mot de passe oublié ?')) ?></a>
-    </p>
+        <a href="<?= e(url('/verification-email/renvoyer')) ?>"><?= e(t('Renvoyer le lien de vérification')) ?></a>
+    </div>
 </section>

@@ -1,4 +1,4 @@
-<section class="form-panel" aria-labelledby="order-edit-title">
+<section class="form-panel order-form-panel" aria-labelledby="order-edit-title">
     <h1 id="order-edit-title" class="mb-4">Modifier la commande #<?= (int) $order['id'] ?></h1>
     <p>Les prix des produits déjà présents restent ceux enregistrés lors de la commande.</p>
 

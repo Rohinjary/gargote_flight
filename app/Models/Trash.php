@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 class Trash
 {
+    public const ATTRIBUTES = 'type, id, name, deleted_at';
+
     public const TYPES = [
         'client' => 'Client',
         'categorie' => 'Catégorie',
@@ -31,7 +33,8 @@ class Trash
         }
 
         return $this->pdo->query(
-            implode(' UNION ALL ', $queries) . ' ORDER BY deleted_at DESC, type, id DESC'
+            'SELECT ' . self::ATTRIBUTES . ' FROM (' . implode(' UNION ALL ', $queries)
+            . ') ORDER BY deleted_at DESC, type, id DESC'
         )->fetchAll();
     }
 

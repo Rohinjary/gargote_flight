@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 class AuditLog
 {
+    public const ATTRIBUTES = 'log.id, log.actor_id, log.action, log.target_type, log.target_id,
+        log.old_role, log.new_role';
+
     public const ACTIONS = [
         'connexion_echouee' => 'Connexion échouée',
         'archivage' => 'Archivage',
@@ -56,8 +59,7 @@ class AuditLog
         $page = min(max(1, $page), $pages);
 
         $statement = $this->pdo->prepare(
-            "SELECT log.actor_id, log.action, log.target_type, log.target_id,
-                    log.old_role, log.new_role,
+            "SELECT " . self::ATTRIBUTES . ",
                     datetime(log.created_at, '+3 hours') AS local_time,
                     actor.prenom || ' ' || actor.nom AS actor_name
              FROM audit_logs AS log

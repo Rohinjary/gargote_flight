@@ -1,6 +1,7 @@
-<h1 class="mb-4">Commandes</h1>
-
-<p><a class="btn btn-primary" href="<?= e(url('/commandes/nouvelle')) ?>">Créer une commande</a></p>
+<div class="page-heading mb-4">
+    <h1>Commandes</h1>
+    <a class="btn btn-primary" href="<?= e(url('/commandes/nouvelle')) ?>">Créer une commande</a>
+</div>
 
 <form method="get" action="<?= e(url('/commandes')) ?>" class="customer-filters mb-4" aria-label="Filtrer les commandes">
     <div class="form-group">
@@ -80,12 +81,13 @@
                         </td>
                         <td><?= e($order['customer_name']) ?></td>
                         <td><?= e($order['report_day']) ?></td>
-                        <td><?= e(match ($order['status']) {
-                            'en_cours' => 'En cours',
-                            'servie' => 'Servie',
-                            'annulee' => 'Annulée',
-                            default => $order['status'],
-                        }) ?></td>
+                        <?php [$statusLabel, $statusStyle] = match ($order['status']) {
+                            'en_cours' => ['En cours', 'pending'],
+                            'servie' => ['Servie', 'served'],
+                            'annulee' => ['Annulée', 'cancelled'],
+                            default => [$order['status'], ''],
+                        }; ?>
+                        <td><span class="order-status <?= e($statusStyle) ?>"><?= e($statusLabel) ?></span></td>
                         <td><?= number_format((int) $order['total'], 0, ',', ' ') ?> Ar</td>
                     </tr>
                 <?php endforeach; ?>

@@ -20,6 +20,7 @@ class Dashboard
         return (int) $statement->fetchColumn();
     }
 
+    /** @return list<array{day: string, status: string, order_count: int, sales: int}> */
     public function summarize(string $from, string $to): array
     {
         $daySql = OrderReporting::LOCAL_DAY;

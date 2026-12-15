@@ -2,6 +2,10 @@
 declare(strict_types=1);
 
 class User {
+    public const ATTRIBUTES = 'id, nom, prenom, email, role, actif, telephone, par_page, email_verified_at';
+    private const LOGIN_ATTRIBUTES = 'id, nom, prenom, email, password_hash, role, actif, email_verified_at';
+
+
     public function __construct(private PDO $pdo){
     }
 
@@ -35,7 +39,7 @@ class User {
     public function findByEmail(string $email): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, nom, prenom, email, password_hash, role, actif, email_verified_at
+            'SELECT ' . self::LOGIN_ATTRIBUTES . '
             FROM users WHERE email = :email LIMIT 1'
         );
         $statement->execute(['email' => $email]);
@@ -48,7 +52,7 @@ class User {
     public function findForSession(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, nom, prenom, email, role, actif, telephone, par_page, email_verified_at
+            'SELECT ' . self::ATTRIBUTES . '
             FROM users WHERE id = :id'
         );
         $statement->execute(['id' => $id]);

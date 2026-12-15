@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 class Category
 {
+    public const ATTRIBUTES = 'id, name, deleted_at';
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -25,7 +27,7 @@ class Category
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, name, deleted_at FROM categories WHERE id = :id'
+            'SELECT ' . self::ATTRIBUTES . ' FROM categories WHERE id = :id'
         );
         $statement->execute(['id' => $id]);
         $category = $statement->fetch();

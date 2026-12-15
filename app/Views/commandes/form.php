@@ -1,5 +1,5 @@
-<section class="form-panel" aria-labelledby="order-form-title">
-    <h1 id="order-form-title" class="mb-4">Nouvelle commande</h1>
+<section class="form-panel order-form-panel" aria-labelledby="order-form-title">
+    <h1 id="order-form-title" class="mb-4"><?= e(t('Nouvelle commande')) ?></h1>
 
     <?php if ($products === []): ?>
         <p>Aucun produit disponible dans le catalogue. Demandez à un gestionnaire de rendre un produit disponible.</p>

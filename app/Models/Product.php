@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 class Product
 {
+    public const ATTRIBUTES = 'id, category_id, name, description, price, available, stock_quantity, deleted_at';
+
     public const LOW_STOCK_THRESHOLD = 5;
 
     private const LOW_STOCK = 'products.stock_quantity <= ' . self::LOW_STOCK_THRESHOLD
@@ -58,7 +60,7 @@ class Product
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, category_id, name, description, price, available, stock_quantity
+            'SELECT ' . self::ATTRIBUTES . '
              FROM products
              WHERE id = :id AND deleted_at IS NULL'
         );

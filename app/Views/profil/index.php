@@ -6,7 +6,10 @@ $roles = [
 ];
 ?>
 
-<h1 class="mb-4"><?= e(t('Mon profil')) ?></h1>
+<div class="page-heading mb-4">
+    <h1><?= e(t('Mon profil')) ?></h1>
+    <a class="btn btn-default" href="<?= e(url('/preferences')) ?>"><?= e(t('Mes préférences')) ?></a>
+</div>
 
 <div class="row">
     <div class="col-md-6 mb-4">

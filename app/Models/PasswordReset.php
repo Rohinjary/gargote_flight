@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 class PasswordReset
 {
+    private const TOKEN_ATTRIBUTES = 'user_id, token_hash, expires_at';
+    private const REQUEST_ATTRIBUTES = 'email_key, requested_at';
+
     public const RESET_SUCCESS = 'success';
     public const RESET_INVALID_TOKEN = 'invalid_token';
     public const RESET_SAME_PASSWORD = 'same_password';
@@ -14,7 +17,7 @@ class PasswordReset
     public function recordRequest(string $email, int $now): bool
     {
         $statement = $this->pdo->prepare(
-            'INSERT INTO password_reset_requests (email_key, requested_at)
+            'INSERT INTO password_reset_requests (' . self::REQUEST_ATTRIBUTES . ')
              SELECT :email_key, :requested_at
              WHERE (
                  SELECT COUNT(*)
@@ -34,7 +37,7 @@ class PasswordReset
     public function saveToken(int $userId, string $tokenHash, int $expiresAt): void
     {
         $statement = $this->pdo->prepare(
-            'INSERT INTO password_resets (user_id, token_hash, expires_at)
+            'INSERT INTO password_resets (' . self::TOKEN_ATTRIBUTES . ')
              VALUES (:user_id, :token_hash, :expires_at)'
         );
         $statement->execute([
