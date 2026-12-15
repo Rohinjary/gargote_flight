@@ -16,8 +16,10 @@ class ProductController
         unset($_SESSION[self::FORM_SESSION_KEY]);
 
         $repository = new ProductRepository(Flight::db());
+        $lowStock = Flight::request()->query->stock === 'bas';
         page('produits/index', [
-            'products' => $repository->all(),
+            'lowStock' => $lowStock,
+            'products' => $repository->all($lowStock),
             'categories' => $repository->categories(),
             'values' => $form['values'] ?? [],
             'errors' => $form['errors'] ?? [],
@@ -53,7 +55,8 @@ class ProductController
             $values['name'],
             $values['description'] === '' ? null : $values['description'],
             $values['price'],
-            $values['available']
+            $values['available'],
+            $values['stock_quantity']
         );
 
         Flash::add('success', 'Le produit a été ajouté.');
@@ -127,7 +130,8 @@ class ProductController
             $values['name'],
             $values['description'] === '' ? null : $values['description'],
             $values['price'],
-            $values['available']
+            $values['available'],
+            $values['stock_quantity']
         )) {
             Flight::halt(409, 'Ce produit ne peut plus être modifié.');
             return;
@@ -194,7 +198,8 @@ class ProductController
             $data->description,
             $data->price,
             $data->category_id,
-            $data->available
+            $data->available,
+            $data->stock_quantity
         );
     }
 

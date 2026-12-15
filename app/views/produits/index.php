@@ -4,8 +4,16 @@
     <section class="col-md-7 mb-4" aria-labelledby="product-list-title">
         <h2 id="product-list-title" class="h4">Liste des produits</h2>
 
+        <?php if ($lowStock): ?>
+            <p>Stock bas · <?= ProductRepository::LOW_STOCK_THRESHOLD ?> unités ou moins.
+                <a href="<?= e(url('/produits')) ?>">Afficher tous les produits</a>
+            </p>
+        <?php else: ?>
+            <p><a href="<?= e(url('/produits?stock=bas')) ?>">Voir les produits en stock bas</a></p>
+        <?php endif; ?>
+
         <?php if ($products === []): ?>
-            <p>Aucun produit n’a été créé. Utilisez le formulaire pour en ajouter un.</p>
+            <p><?= $lowStock ? 'Aucun produit en stock bas.' : 'Aucun produit n’a été créé. Utilisez le formulaire pour en ajouter un.' ?></p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table table-striped">
@@ -14,6 +22,7 @@
                             <th scope="col">Nom</th>
                             <th scope="col">Catégorie</th>
                             <th scope="col">Prix</th>
+                            <th scope="col">Stock déclaré</th>
                             <th scope="col">Disponibilité</th>
                             <th scope="col">Action</th>
                         </tr>
@@ -29,6 +38,7 @@
                                 </td>
                                 <td><?= e($product['category']) ?></td>
                                 <td><?= number_format((int) $product['price'], 0, ',', ' ') ?> Ar</td>
+                                <td><?= $product['stock_quantity'] === null ? 'Non renseigné' : (int) $product['stock_quantity'] ?></td>
                                 <td><?= (int) $product['available'] === 1 ? 'Disponible' : 'Indisponible' ?></td>
                                 <td>
                                     <a href="<?= e(url('/produits/' . (int) $product['id'] . '/modifier')) ?>">

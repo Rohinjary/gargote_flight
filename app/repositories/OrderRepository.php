@@ -7,6 +7,16 @@ class OrderRepository
 {
     private const PER_PAGE = 10;
 
+    public const OVERDUE_MINUTES = 30;
+
+    private const OVERDUE = "orders.status = 'en_cours' AND orders.deleted_at IS NULL
+        AND orders.created_at <= datetime('now', '-" . self::OVERDUE_MINUTES . " minutes')";
+
+    public function countOverdue(): int
+    {
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM orders WHERE ' . self::OVERDUE)->fetchColumn();
+    }
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -54,12 +64,17 @@ class OrderRepository
         string $dateFrom,
         string $dateTo,
         int $page,
-        ?int $userId
+        ?int $userId,
+        bool $overdueOnly = false
     ): array {
         $conditions = [$status === 'annulee'
             ? OrderReporting::REPORTABLE
             : 'orders.deleted_at IS NULL'];
         $params = [];
+
+        if ($overdueOnly) {
+            $conditions[] = self::OVERDUE;
+        }
 
         if ($userId !== null) {
             $conditions[] = 'orders.user_id = :user_id';

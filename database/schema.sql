@@ -40,6 +40,7 @@ CREATE TABLE products (
     description TEXT,
     price INTEGER NOT NULL CHECK (typeof(price) = 'integer' AND price > 0),
     available INTEGER NOT NULL DEFAULT 1 CHECK (available IN (0, 1)),
+    stock_quantity INTEGER CHECK (stock_quantity IS NULL OR (typeof(stock_quantity) = 'integer' AND stock_quantity >= 0)),
     deleted_at TEXT
 );
 
