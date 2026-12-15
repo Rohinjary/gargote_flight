@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     id INTEGER PRIMARY KEY,
     actor_id INTEGER,
     action TEXT NOT NULL CHECK (
-        action IN ('connexion_echouee', 'archivage', 'suppression_definitive', 'changement_role')
+        action IN ('connexion_echouee', 'archivage', 'restauration', 'suppression_definitive', 'changement_role')
     ),
     target_type TEXT NOT NULL CHECK (
         target_type IN ('utilisateur', 'client', 'categorie', 'produit', 'commande')

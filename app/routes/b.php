@@ -10,6 +10,8 @@ require_once __DIR__ . '/../controllers/CatalogController.php';
 require_once __DIR__ . '/../repositories/OrderRepository.php';
 require_once __DIR__ . '/../services/OrderValidator.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
+require_once __DIR__ . '/../repositories/TrashRepository.php';
+require_once __DIR__ . '/../controllers/TrashController.php';
 
 Flight::route('GET /categories', [CategoryController::class, 'index']);
 Flight::route('POST /categories', [CategoryController::class, 'create']);
@@ -36,3 +38,8 @@ Flight::route('POST /commandes/@id/servir', [OrderController::class, 'serve']);
 Flight::route('GET /commandes/@id/annuler', [OrderController::class, 'confirmCancel']);
 Flight::route('POST /commandes/@id/annuler', [OrderController::class, 'cancel']);
 Flight::route('GET /commandes/@id', [OrderController::class, 'show']);
+
+Flight::route('GET /corbeille', [TrashController::class, 'index']);
+Flight::route('POST /corbeille/@type/@id/restaurer', [TrashController::class, 'restore']);
+Flight::route('GET /corbeille/@type/@id/supprimer', [TrashController::class, 'confirmDelete']);
+Flight::route('POST /corbeille/@type/@id/supprimer', [TrashController::class, 'delete']);

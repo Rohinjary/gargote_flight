@@ -6,6 +6,7 @@ class AuditLogRepository
     public const ACTIONS = [
         'connexion_echouee' => 'Connexion échouée',
         'archivage' => 'Archivage',
+        'restauration' => 'Restauration',
         'suppression_definitive' => 'Suppression définitive',
         'changement_role' => 'Changement de rôle',
     ];
