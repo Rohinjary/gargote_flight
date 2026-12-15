@@ -31,6 +31,7 @@
             <?php elseif (($currentUser['role'] ?? null) === 'admin'): ?>
                 <nav aria-label="Navigation principale">
                     <a class="navbar-text" href="<?= e(url('/admin/utilisateurs')) ?>"<?= $currentPath === '/admin/utilisateurs' ? ' aria-current="page"' : '' ?>>Utilisateurs</a>
+                    <a class="navbar-text" href="<?= e(url('/admin/journal')) ?>"<?= $currentPath === '/admin/journal' ? ' aria-current="page"' : '' ?>>Journal</a>
                 </nav>
             <?php endif; ?>
 

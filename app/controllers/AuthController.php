@@ -121,12 +121,14 @@ class AuthController
             || !password_verify($password, $user['password_hash'])
             || (int) $user['actif'] !== 1) {
             $_SESSION['login_email'] = $email;
+            (new AuditLogRepository(Flight::db()))->logFailedLogin($user === null ? null : (int) $user['id']);
             Flash::add('error', 'Connexion impossible. Vérifiez vos identifiants ou contactez un administrateur.');
             Flight::redirect(url('/connexion'), 303);
             return;
         }
 
         if ($user['email_verified_at'] === null) {
+            (new AuditLogRepository(Flight::db()))->logFailedLogin((int) $user['id']);
             $_SESSION['login_email'] = $email;
             Flash::add('warning', 'Vérifiez votre adresse e-mail avant de vous connecter.');
             Flight::redirect(url('/verification-email/renvoyer'), 303);
