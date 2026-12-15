@@ -205,15 +205,6 @@ class OrderRepository
             ]);
             $orderId = (int) $this->pdo->lastInsertId();
 
-            $historyStatement = $this->pdo->prepare(
-                "INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
-                 VALUES (:order_id, NULL, 'en_cours', :user_id)"
-            );
-            $historyStatement->execute([
-                'order_id' => $orderId,
-                'user_id' => $userId,
-            ]);
-
             $lineStatement = $this->pdo->prepare(
                 'INSERT INTO order_lines
                     (order_id, product_id, product_name, quantity, unit_price)
@@ -453,7 +444,7 @@ class OrderRepository
         return $name === false ? null : ['name' => $name];
     }
 
-    public function serve(int $orderId, int $userId): bool
+    public function serve(int $orderId): bool
     {
         $this->pdo->beginTransaction();
         try {
@@ -473,15 +464,6 @@ class OrderRepository
                 return false;
             }
 
-            $historyStatement = $this->pdo->prepare(
-                "INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
-                 VALUES (:order_id, 'en_cours', 'servie', :user_id)"
-            );
-            $historyStatement->execute([
-                'order_id' => $orderId,
-                'user_id' => $userId,
-            ]);
-
             $this->pdo->commit();
             return true;
         } catch (Throwable $exception) {
@@ -492,7 +474,7 @@ class OrderRepository
         }
     }
 
-    public function cancel(int $orderId, string $reason, int $userId): bool
+    public function cancel(int $orderId, string $reason): bool
     {
         $this->pdo->beginTransaction();
         try {
@@ -516,15 +498,6 @@ class OrderRepository
                 $this->pdo->commit();
                 return false;
             }
-
-            $historyStatement = $this->pdo->prepare(
-                "INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
-                 VALUES (:order_id, 'en_cours', 'annulee', :user_id)"
-            );
-            $historyStatement->execute([
-                'order_id' => $orderId,
-                'user_id' => $userId,
-            ]);
 
             $this->pdo->commit();
             return true;
