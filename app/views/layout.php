@@ -89,7 +89,9 @@
     </main>
     <div class="network-status" data-network-status role="status" aria-live="polite" aria-atomic="true"
          data-online-label="<?= e(t('En ligne')) ?>"
-         data-offline-label="<?= e(t('Hors ligne')) ?>" hidden>
+         data-offline-label="<?= e(t('Hors ligne')) ?>"
+         data-lost-label="<?= e(t('Connexion Internet perdue.')) ?>"
+         data-restored-label="<?= e(t('Connexion Internet rétablie.')) ?>" hidden>
         <span class="network-status__dot" aria-hidden="true"></span>
         <span data-network-status-text></span>
     </div>

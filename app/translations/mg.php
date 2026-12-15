@@ -47,4 +47,6 @@ return [
     'Compte créé. Vérifiez votre adresse. Le compte doit aussi être activé par un administrateur.' => 'Voaforona ny kaonty. Hamarino ny mailakao ary mila alefan’ny mpandrindra koa ilay kaonty.',
     'Choisissez une langue valide.' => 'Misafidiana fiteny ekena.',
     'En ligne' => 'Misy tambajotra', 'Hors ligne' => 'Tsy misy tambajotra',
+    'Connexion Internet perdue.' => 'Tapaka ny fifandraisana amin’ny Internet.',
+    'Connexion Internet rétablie.' => 'Miverina ny fifandraisana amin’ny Internet.',
 ];
