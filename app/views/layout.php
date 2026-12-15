@@ -26,12 +26,14 @@
                         <a class="navbar-text" href="<?= e(url('/dashboard')) ?>"<?= $currentPath === '/dashboard' ? ' aria-current="page"' : '' ?>>Tableau de bord</a>
                         <a class="navbar-text" href="<?= e(url('/categories')) ?>"<?= $currentPath === '/categories' ? ' aria-current="page"' : '' ?>>Catégories</a>
                         <a class="navbar-text" href="<?= e(url('/produits')) ?>"<?= $currentPath === '/produits' ? ' aria-current="page"' : '' ?>>Produits</a>
+                        <a class="navbar-text" href="<?= e(url('/corbeille')) ?>"<?= str_starts_with($currentPath ?? '', '/corbeille') ? ' aria-current="page"' : '' ?>>Corbeille</a>
                     <?php endif; ?>
                 </nav>
             <?php elseif (($currentUser['role'] ?? null) === 'admin'): ?>
                 <nav aria-label="Navigation principale">
                     <a class="navbar-text" href="<?= e(url('/admin/utilisateurs')) ?>"<?= $currentPath === '/admin/utilisateurs' ? ' aria-current="page"' : '' ?>>Utilisateurs</a>
                     <a class="navbar-text" href="<?= e(url('/admin/journal')) ?>"<?= $currentPath === '/admin/journal' ? ' aria-current="page"' : '' ?>>Journal</a>
+                    <a class="navbar-text" href="<?= e(url('/corbeille')) ?>"<?= str_starts_with($currentPath ?? '', '/corbeille') ? ' aria-current="page"' : '' ?>>Corbeille</a>
                 </nav>
             <?php endif; ?>
 
