@@ -25,6 +25,8 @@ Au premier accès, le bootstrap crée `storage/database.sqlite` à partir de [sc
 
 Les préférences sont liées à l’identifiant du compte, pas au navigateur. Pour contrôler leur isolation, connecte deux comptes dans des profils de navigateur distincts, choisis une langue différente pour chacun, puis reconnecte chaque compte : chacun doit retrouver son choix. L’enregistrement de la langue et des notifications facultatives se fait dans une seule mise à jour de la ligne utilisateur. Le dépôt ne contient actuellement aucun envoi de notification facultative ; les e-mails de vérification et de réinitialisation sont des messages de sécurité et ne sont pas désactivés par cette option. Les routes vérifient la connexion et le rôle requis dans leurs contrôleurs à chaque requête.
 
+Un indicateur réseau est affiché sur toutes les pages. Il initialise son état avec `navigator.onLine`, puis écoute les événements `online` et `offline`. Comme cette API reflète l’état réseau connu du navigateur, elle ne garantit pas à elle seule que le serveur de l’application est joignable.
+
 ## Comptes de démonstration
 
 Ces comptes fictifs sont réservés à la démo locale. Leur mot de passe commun est `GargoteDemo!2026`.

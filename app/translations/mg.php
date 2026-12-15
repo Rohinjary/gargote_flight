@@ -46,4 +46,9 @@ return [
     'Corrigez les champs signalés pour créer votre compte.' => 'Ahitsio ireo saha voamarika mba hamoronana kaonty.',
     'Compte créé. Vérifiez votre adresse. Le compte doit aussi être activé par un administrateur.' => 'Voaforona ny kaonty. Hamarino ny mailakao ary mila alefan’ny mpandrindra koa ilay kaonty.',
     'Choisissez une langue valide.' => 'Misafidiana fiteny ekena.',
+    'En ligne' => 'Misy tambajotra', 'Hors ligne' => 'Tsy misy tambajotra',
+    'Connexion Internet perdue.' => 'Tapaka ny fifandraisana amin’ny Internet.',
+    'Connexion Internet rétablie.' => 'Miverina ny fifandraisana amin’ny Internet.',
+    'Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.' => 'Tsy misy Internet. Voatahiry ny angona nampidirinao; avereno ny fifandraisana alohan’ny handefasana.',
+    'Réessayer' => 'Andramo indray', 'Envoi en cours…' => 'Efa alefa…',
 ];

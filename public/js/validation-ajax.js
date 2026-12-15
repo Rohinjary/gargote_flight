@@ -61,6 +61,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function callValidate() {
+    if (!navigator.onLine) {
+      throw new Error(document.body.dataset.offlineFormMessage || "Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.");
+    }
     const fd = new FormData(form);
     const res = await fetch("/api/validate/register", {
       method: "POST",
@@ -86,7 +89,9 @@ document.addEventListener("DOMContentLoaded", () => {
         setStatus("danger", "Veuillez corriger les erreurs.");
       }
     } catch (err) {
-      setStatus("warning", err.message || "Une erreur est survenue.");
+      setStatus("warning", !navigator.onLine
+        ? (document.body.dataset.offlineFormMessage || "Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.")
+        : (err.message || "Une erreur est survenue."));
     }
   });
 

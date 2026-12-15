@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="<?= e(url('/css/bootstrap.min.css')) ?>">
     <link rel="stylesheet" href="<?= e(url('/css/gargote.css')) ?>">
 </head>
-<body class="app-body">
+<body class="app-body" data-offline-form-message="<?= e(t('Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.')) ?>" data-retry-label="<?= e(t('Réessayer')) ?>" data-sending-label="<?= e(t('Envoi en cours…')) ?>">
     <?php
     $currentUser = Auth::user();
     $currentPath = parse_url(Flight::request()->url, PHP_URL_PATH);
@@ -87,6 +87,15 @@
 
         <?= $content ?? '' ?>
     </main>
+    <div class="network-status" data-network-status role="status" aria-live="polite" aria-atomic="true"
+         data-online-label="<?= e(t('En ligne')) ?>"
+         data-offline-label="<?= e(t('Hors ligne')) ?>"
+         data-lost-label="<?= e(t('Connexion Internet perdue.')) ?>"
+         data-restored-label="<?= e(t('Connexion Internet rétablie.')) ?>" hidden>
+        <span class="network-status__dot" aria-hidden="true"></span>
+        <span data-network-status-text></span>
+    </div>
     <script src="<?= e(url('/js/form-feedback.js')) ?>" defer></script>
+    <script src="<?= e(url('/js/network-status.js')) ?>" defer></script>
 </body>
 </html>

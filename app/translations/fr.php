@@ -49,4 +49,9 @@ return [
     'Corrigez les champs signalés pour créer votre compte.' => 'Corrigez les champs signalés pour créer votre compte.',
     'Compte créé. Vérifiez votre adresse. Le compte doit aussi être activé par un administrateur.' => 'Compte créé. Vérifiez votre adresse. Le compte doit aussi être activé par un administrateur.',
     'Choisissez une langue valide.' => 'Choisissez une langue valide.',
+    'En ligne' => 'En ligne', 'Hors ligne' => 'Hors ligne',
+    'Connexion Internet perdue.' => 'Connexion Internet perdue.',
+    'Connexion Internet rétablie.' => 'Connexion Internet rétablie.',
+    'Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.' => 'Connexion Internet indisponible. Vos données sont conservées ; rétablissez la connexion avant l’envoi.',
+    'Réessayer' => 'Réessayer', 'Envoi en cours…' => 'Envoi en cours…',
 ];

@@ -439,3 +439,55 @@
         flex-wrap: wrap;
     }
 }
+
+.network-status[hidden] {
+    display: none;
+}
+
+.network-status {
+    position: fixed;
+    z-index: 1050;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    max-width: calc(100vw - 2rem);
+    padding: .65rem .9rem;
+    color: #fff;
+    font-size: .9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    background: #27633a;
+    border: 1px solid rgba(0, 0, 0, .12);
+    border-radius: 999px;
+    box-shadow: 0 .2rem .8rem rgba(41, 35, 30, .2);
+    pointer-events: none;
+}
+
+.network-status.is-offline {
+    background: #873b25;
+}
+
+.network-status__dot {
+    flex: 0 0 auto;
+    width: .65rem;
+    height: .65rem;
+    background: #a7e2b5;
+    border: 2px solid rgba(255, 255, 255, .9);
+    border-radius: 50%;
+}
+
+.network-status.is-offline .network-status__dot {
+    background: #ffd18a;
+}
+
+@media (max-width: 575px) {
+    .network-status {
+        right: max(.75rem, env(safe-area-inset-right));
+        bottom: max(.75rem, env(safe-area-inset-bottom));
+        max-width: calc(100vw - 1.5rem);
+        padding: .6rem .8rem;
+        font-size: .875rem;
+    }
+}
