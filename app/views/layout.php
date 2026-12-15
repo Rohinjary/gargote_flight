@@ -87,6 +87,13 @@
 
         <?= $content ?? '' ?>
     </main>
+    <div class="network-status" data-network-status role="status" aria-live="polite" aria-atomic="true"
+         data-online-label="<?= e(t('En ligne')) ?>"
+         data-offline-label="<?= e(t('Hors ligne')) ?>" hidden>
+        <span class="network-status__dot" aria-hidden="true"></span>
+        <span data-network-status-text></span>
+    </div>
     <script src="<?= e(url('/js/form-feedback.js')) ?>" defer></script>
+    <script src="<?= e(url('/js/network-status.js')) ?>" defer></script>
 </body>
 </html>
