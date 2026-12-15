@@ -15,6 +15,8 @@ require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/AdminController.php';
 require_once __DIR__ . '/../controllers/AuditLogController.php';
 require_once __DIR__ . '/../controllers/ProfilController.php';
+require_once __DIR__ . '/../repositories/UserPreferenceRepository.php';
+require_once __DIR__ . '/../controllers/PreferencesController.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
 require_once __DIR__ . '/../controllers/PasswordResetController.php';
 
@@ -51,6 +53,8 @@ Flight::route('GET /admin/utilisateurs/@id', [AdminController::class, 'show']);
 Flight::route('GET /profil', [ProfilController::class, 'show']);
 Flight::route('POST /profil', [ProfilController::class, 'update']);
 Flight::route('POST /profil/mot-de-passe', [ProfilController::class, 'changePassword']);
+Flight::route('GET /preferences', [PreferencesController::class, 'show']);
+Flight::route('POST /preferences', [PreferencesController::class, 'update']);
 
 Flight::route('GET /mot-de-passe-oublie', [PasswordResetController::class, 'showRequest']);
 Flight::route('POST /mot-de-passe-oublie', [PasswordResetController::class, 'requestLink']);

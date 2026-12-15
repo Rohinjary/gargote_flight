@@ -33,6 +33,13 @@ function initDatabase(string $dbPath): void
         $hasOrderStatusHistory = (bool) $pdo->query(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'order_status_history'"
         )->fetchColumn();
+        $hasUserPreferences = (bool) $pdo->query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_preferences'"
+        )->fetchColumn();
+        $hasUserPreferencesTrigger = (bool) $pdo->query(
+            "SELECT 1 FROM sqlite_master
+             WHERE type = 'trigger' AND name = 'user_preferences_after_user_insert'"
+        )->fetchColumn();
 
         $productColumns = $pdo->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
         $hasStockQuantity = in_array('stock_quantity', $productColumns, true);
@@ -43,6 +50,8 @@ function initDatabase(string $dbPath): void
             && $hasVerifiedAt
             && $hasVerificationTable
             && $hasOrderStatusHistory
+            && $hasUserPreferences
+            && $hasUserPreferencesTrigger
             && $hasStockQuantity
         ) {
             return;
@@ -77,6 +86,10 @@ function initDatabase(string $dbPath): void
                 $pdo->exec(file_get_contents(__DIR__ . '/order_status_history.sql'));
             }
 
+            if (!$hasUserPreferences || !$hasUserPreferencesTrigger) {
+                $pdo->exec(file_get_contents(__DIR__ . '/user_preferences.sql'));
+            }
+          
             if (!$hasStockQuantity) {
                 $pdo->exec(
                     "ALTER TABLE products ADD COLUMN stock_quantity INTEGER

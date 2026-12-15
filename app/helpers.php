@@ -6,6 +6,22 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function app_language(): string
+{
+    $language = $_SESSION['app_language'] ?? 'fr';
+    return in_array($language, ['fr', 'mg'], true) ? $language : 'fr';
+}
+
+function t(string $key): string
+{
+    static $catalogues = [];
+    $language = app_language();
+    if (!isset($catalogues[$language])) {
+        $catalogues[$language] = require __DIR__ . '/translations/' . $language . '.php';
+    }
+    return $catalogues[$language][$key] ?? $key;
+}
+
 function url(string $path = '/'): string
 {
     $normalized = '/' . ltrim($path, '/');

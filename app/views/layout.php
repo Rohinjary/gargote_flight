@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e(app_language() === 'mg' ? 'mg' : 'fr') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,34 +17,35 @@
             <a class="navbar-brand" href="<?= e(url($currentUser === null ? '/connexion' : '/accueil')) ?>">Gargote</a>
 
             <?php if (in_array($currentUser['role'] ?? null, ['user', 'manager'], true)): ?>
-                <nav aria-label="Navigation principale">
-                    <a class="navbar-text" href="<?= e(url('/catalogue')) ?>"<?= $currentPath === '/catalogue' ? ' aria-current="page"' : '' ?>>Catalogue</a>
-                    <a class="navbar-text" href="<?= e(url('/clients')) ?>"<?= $currentPath === '/clients' ? ' aria-current="page"' : '' ?>>Clients</a>
-                    <a class="navbar-text" href="<?= e(url('/commandes')) ?>"<?= $currentPath === '/commandes' ? ' aria-current="page"' : '' ?>>Commandes</a>
-                    <a class="navbar-text" href="<?= e(url('/commandes/nouvelle')) ?>"<?= $currentPath === '/commandes/nouvelle' ? ' aria-current="page"' : '' ?>>Nouvelle commande</a>
+                <nav aria-label="<?= e(t('Navigation principale')) ?>">
+                    <a class="navbar-text" href="<?= e(url('/catalogue')) ?>"<?= $currentPath === '/catalogue' ? ' aria-current="page"' : '' ?>><?= e(t('Catalogue')) ?></a>
+                    <a class="navbar-text" href="<?= e(url('/clients')) ?>"<?= $currentPath === '/clients' ? ' aria-current="page"' : '' ?>><?= e(t('Clients')) ?></a>
+                    <a class="navbar-text" href="<?= e(url('/commandes')) ?>"<?= $currentPath === '/commandes' ? ' aria-current="page"' : '' ?>><?= e(t('Commandes')) ?></a>
+                    <a class="navbar-text" href="<?= e(url('/commandes/nouvelle')) ?>"<?= $currentPath === '/commandes/nouvelle' ? ' aria-current="page"' : '' ?>><?= e(t('Nouvelle commande')) ?></a>
                     <?php if (($currentUser['role'] ?? null) === 'manager'): ?>
-                        <a class="navbar-text" href="<?= e(url('/dashboard')) ?>"<?= $currentPath === '/dashboard' ? ' aria-current="page"' : '' ?>>Tableau de bord</a>
-                        <a class="navbar-text" href="<?= e(url('/categories')) ?>"<?= $currentPath === '/categories' ? ' aria-current="page"' : '' ?>>Catégories</a>
-                        <a class="navbar-text" href="<?= e(url('/produits')) ?>"<?= $currentPath === '/produits' ? ' aria-current="page"' : '' ?>>Produits</a>
-                        <a class="navbar-text" href="<?= e(url('/corbeille')) ?>"<?= str_starts_with($currentPath ?? '', '/corbeille') ? ' aria-current="page"' : '' ?>>Corbeille</a>
+                        <a class="navbar-text" href="<?= e(url('/dashboard')) ?>"<?= $currentPath === '/dashboard' ? ' aria-current="page"' : '' ?>><?= e(t('Tableau de bord')) ?></a>
+                        <a class="navbar-text" href="<?= e(url('/categories')) ?>"<?= $currentPath === '/categories' ? ' aria-current="page"' : '' ?>><?= e(t('Catégories')) ?></a>
+                        <a class="navbar-text" href="<?= e(url('/produits')) ?>"<?= $currentPath === '/produits' ? ' aria-current="page"' : '' ?>><?= e(t('Produits')) ?></a>
+                        <a class="navbar-text" href="<?= e(url('/corbeille')) ?>"<?= str_starts_with($currentPath ?? '', '/corbeille') ? ' aria-current="page"' : '' ?>><?= e(t('Corbeille')) ?></a>
                     <?php endif; ?>
                 </nav>
             <?php elseif (($currentUser['role'] ?? null) === 'admin'): ?>
-                <nav aria-label="Navigation principale">
-                    <a class="navbar-text" href="<?= e(url('/admin/utilisateurs')) ?>"<?= $currentPath === '/admin/utilisateurs' ? ' aria-current="page"' : '' ?>>Utilisateurs</a>
-                    <a class="navbar-text" href="<?= e(url('/admin/journal')) ?>"<?= $currentPath === '/admin/journal' ? ' aria-current="page"' : '' ?>>Journal</a>
-                    <a class="navbar-text" href="<?= e(url('/corbeille')) ?>"<?= str_starts_with($currentPath ?? '', '/corbeille') ? ' aria-current="page"' : '' ?>>Corbeille</a>
+                <nav aria-label="<?= e(t('Navigation principale')) ?>">
+                    <a class="navbar-text" href="<?= e(url('/admin/utilisateurs')) ?>"<?= $currentPath === '/admin/utilisateurs' ? ' aria-current="page"' : '' ?>><?= e(t('Utilisateurs')) ?></a>
+                    <a class="navbar-text" href="<?= e(url('/admin/journal')) ?>"<?= $currentPath === '/admin/journal' ? ' aria-current="page"' : '' ?>><?= e(t('Journal')) ?></a>
+                    <a class="navbar-text" href="<?= e(url('/corbeille')) ?>"<?= str_starts_with($currentPath ?? '', '/corbeille') ? ' aria-current="page"' : '' ?>><?= e(t('Corbeille')) ?></a>
                 </nav>
             <?php endif; ?>
 
             <?php if ($currentUser !== null): ?>
-                <a class="navbar-text" href="<?= e(url('/profil')) ?>"<?= $currentPath === '/profil' ? ' aria-current="page"' : '' ?>>Mon profil</a>
+                <a class="navbar-text" href="<?= e(url('/profil')) ?>"<?= $currentPath === '/profil' ? ' aria-current="page"' : '' ?>><?= e(t('Mon profil')) ?></a>
+                <a class="navbar-text" href="<?= e(url('/preferences')) ?>"<?= $currentPath === '/preferences' ? ' aria-current="page"' : '' ?>><?= e(t('Préférences')) ?></a>
                 <form class="navbar-form navbar-right" method="post" action="<?= e(url('/deconnexion')) ?>">
                     <?= Csrf::field() ?>
-                    <button class="btn btn-default" type="submit">Se déconnecter</button>
+                    <button class="btn btn-default" type="submit"><?= e(t('Se déconnecter')) ?></button>
                 </form>
             <?php else: ?>
-                <a class="navbar-text navbar-right" href="<?= e(url('/connexion')) ?>"<?= $currentPath === '/connexion' ? ' aria-current="page"' : '' ?>>Connexion</a>
+                <a class="navbar-text navbar-right" href="<?= e(url('/connexion')) ?>"<?= $currentPath === '/connexion' ? ' aria-current="page"' : '' ?>><?= e(t('Connexion')) ?></a>
             <?php endif; ?>
         </div>
     </header>
@@ -74,13 +75,13 @@
                 default => 'info',
             }; ?>
             <?php $label = match ($alert) {
-                'danger' => 'Erreur',
-                'warning' => 'Attention',
-                'success' => 'Succès',
-                default => 'Information',
+                'danger' => t('Erreur'),
+                'warning' => t('Attention'),
+                'success' => t('Succès'),
+                default => t('Information'),
             }; ?>
             <div class="alert alert-<?= e($alert) ?>" role="<?= in_array($alert, ['danger', 'warning'], true) ? 'alert' : 'status' ?>">
-                <strong><?= e($label) ?>.</strong> <?= e($flash['message']) ?>
+                <strong><?= e($label) ?>.</strong> <?= e(t($flash['message'])) ?>
             </div>
         <?php endforeach; ?>
 
