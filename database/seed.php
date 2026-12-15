@@ -33,6 +33,13 @@ function initDatabase(string $dbPath): void
         $hasOrderStatusHistory = (bool) $pdo->query(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'order_status_history'"
         )->fetchColumn();
+        $hasUserPreferences = (bool) $pdo->query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_preferences'"
+        )->fetchColumn();
+        $hasUserPreferencesTrigger = (bool) $pdo->query(
+            "SELECT 1 FROM sqlite_master
+             WHERE type = 'trigger' AND name = 'user_preferences_after_user_insert'"
+        )->fetchColumn();
 
         if (
             $hasIdempotencyKey
@@ -40,6 +47,8 @@ function initDatabase(string $dbPath): void
             && $hasVerifiedAt
             && $hasVerificationTable
             && $hasOrderStatusHistory
+            && $hasUserPreferences
+            && $hasUserPreferencesTrigger
         ) {
             return;
         }
@@ -71,6 +80,10 @@ function initDatabase(string $dbPath): void
 
             if (!$hasOrderStatusHistory) {
                 $pdo->exec(file_get_contents(__DIR__ . '/order_status_history.sql'));
+            }
+
+            if (!$hasUserPreferences || !$hasUserPreferencesTrigger) {
+                $pdo->exec(file_get_contents(__DIR__ . '/user_preferences.sql'));
             }
 
             $pdo->commit();

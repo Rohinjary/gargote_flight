@@ -18,6 +18,19 @@ CREATE TABLE users (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE user_preferences (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    language TEXT NOT NULL DEFAULT 'fr' CHECK (trim(language) <> ''),
+    notifications_enabled INTEGER NOT NULL DEFAULT 1
+        CHECK (notifications_enabled IN (0, 1))
+);
+
+CREATE TRIGGER user_preferences_after_user_insert
+AFTER INSERT ON users
+BEGIN
+    INSERT INTO user_preferences (user_id) VALUES (NEW.id);
+END;
+
 CREATE TABLE customers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL CHECK (trim(name) <> ''),
