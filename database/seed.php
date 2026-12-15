@@ -34,12 +34,16 @@ function initDatabase(string $dbPath): void
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'order_status_history'"
         )->fetchColumn();
 
+        $productColumns = $pdo->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        $hasStockQuantity = in_array('stock_quantity', $productColumns, true);
+
         if (
             $hasIdempotencyKey
             && $hasIdempotencyIndex
             && $hasVerifiedAt
             && $hasVerificationTable
             && $hasOrderStatusHistory
+            && $hasStockQuantity
         ) {
             return;
         }
@@ -71,6 +75,13 @@ function initDatabase(string $dbPath): void
 
             if (!$hasOrderStatusHistory) {
                 $pdo->exec(file_get_contents(__DIR__ . '/order_status_history.sql'));
+            }
+
+            if (!$hasStockQuantity) {
+                $pdo->exec(
+                    "ALTER TABLE products ADD COLUMN stock_quantity INTEGER
+                     CHECK (stock_quantity IS NULL OR (typeof(stock_quantity) = 'integer' AND stock_quantity >= 0))"
+                );
             }
 
             $pdo->commit();

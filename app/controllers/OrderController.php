@@ -30,11 +30,13 @@ class OrderController
             [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
         }
 
+        $overdueOnly = $query->retard === '1';
         $filters = [
             'q' => $search,
             'etat' => $status,
             'du' => $dateFrom,
             'au' => $dateTo,
+            'retard' => $overdueOnly ? '1' : '',
         ];
         $result = (new OrderRepository(Flight::db()))->paginate(
             $search,
@@ -42,7 +44,8 @@ class OrderController
             $dateFrom,
             $dateTo,
             $requestedPage === false ? 1 : $requestedPage,
-            self::isManager() ? null : Auth::id()
+            self::isManager() ? null : Auth::id(),
+            $overdueOnly
         );
 
         page('commandes/index', $result + ['filters' => $filters], 'Commandes');
@@ -475,7 +478,7 @@ class OrderController
         }
 
         parse_str($returnQuery, $params);
-        $allowed = ['q', 'etat', 'du', 'au', 'page'];
+        $allowed = ['q', 'etat', 'du', 'au', 'page', 'retard'];
         $filters = array_intersect_key($params, array_flip($allowed));
 
         return http_build_query($filters);

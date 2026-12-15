@@ -8,7 +8,8 @@ class ProductValidator
         mixed $description,
         mixed $price,
         mixed $categoryId,
-        mixed $available
+        mixed $available,
+        mixed $stockQuantity = null
     ): array {
         $errors = [];
         $normalizedName = is_string($name) ? trim($name) : '';
@@ -39,6 +40,16 @@ class ProductValidator
             $errors['available'] = 'Sélectionnez la disponibilité du produit.';
         }
 
+        $stockValue = is_string($stockQuantity) ? trim($stockQuantity) : $stockQuantity;
+        $isEmptyStock = $stockValue === '' || $stockValue === null;
+        $normalizedStock = in_array($stockValue, ['0', 0], true)
+            ? 0
+            : self::positiveInteger($stockValue);
+
+        if (!$isEmptyStock && $normalizedStock === null) {
+            $errors['stock_quantity'] = 'Saisissez un nombre entier positif ou nul.';
+        }
+
         return [
             'values' => [
                 'name' => $normalizedName,
@@ -46,6 +57,7 @@ class ProductValidator
                 'price' => $normalizedPrice,
                 'category_id' => $normalizedCategoryId,
                 'available' => $normalizedAvailability,
+                'stock_quantity' => $normalizedStock,
             ],
             'errors' => $errors,
         ];

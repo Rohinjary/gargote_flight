@@ -122,5 +122,19 @@
         <?php endif; ?>
     </div>
 
+    <?php $stockError = $errors['stock_quantity'] ?? ''; ?>
+    <div class="form-group<?= $stockError !== '' ? ' has-error' : '' ?>">
+        <label class="form-label" for="product-stock">Stock déclaré (facultatif)</label>
+        <input class="form-control<?= $stockError !== '' ? ' is-invalid' : '' ?>"
+               id="product-stock" name="stock_quantity" type="number" min="0" step="1"
+               value="<?= e((string) ($values['stock_quantity'] ?? '')) ?>"
+               aria-describedby="product-stock-hint<?= $stockError !== '' ? ' product-stock-error' : '' ?>"
+               <?= $stockError !== '' ? 'aria-invalid="true"' : '' ?>>
+        <p class="form-text" id="product-stock-hint">Laissez vide si la quantité est inconnue.</p>
+        <?php if ($stockError !== ''): ?>
+            <div class="invalid-feedback" id="product-stock-error"><?= e($stockError) ?></div>
+        <?php endif; ?>
+    </div>
+
     <button class="btn btn-primary" type="submit"><?= e($submitLabel) ?></button>
 </form>
