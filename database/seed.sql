@@ -49,4 +49,13 @@ INSERT INTO order_lines (order_id, product_id, product_name, quantity, unit_pric
 UPDATE orders SET status = 'servie', served_at = datetime(created_at, '+20 minutes'), updated_at = datetime(created_at, '+20 minutes') WHERE id IN (1, 2);
 UPDATE orders SET status = 'annulee', cancelled_at = datetime(created_at, '+10 minutes'), deleted_at = datetime(created_at, '+10 minutes'), updated_at = datetime(created_at, '+10 minutes'), cancellation_reason = 'Annulation de demonstration' WHERE id = 4;
 
+INSERT INTO order_status_history (order_id, old_status, new_status, user_id, changed_at) VALUES
+(1, NULL, 'en_cours', 1, datetime('now', '-2 days')),
+(2, NULL, 'en_cours', 1, datetime('now', '-1 day')),
+(3, NULL, 'en_cours', 2, datetime('now', '-1 hour')),
+(4, NULL, 'en_cours', 1, datetime('now', '-3 hours')),
+(1, 'en_cours', 'servie', 1, datetime('now', '-2 days', '+20 minutes')),
+(2, 'en_cours', 'servie', 1, datetime('now', '-1 day', '+20 minutes')),
+(4, 'en_cours', 'annulee', 1, datetime('now', '-3 hours', '+10 minutes'));
+
 COMMIT;

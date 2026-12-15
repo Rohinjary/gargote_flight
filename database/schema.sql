@@ -76,6 +76,15 @@ CREATE TABLE order_lines (
     UNIQUE (order_id, product_id)
 );
 
+CREATE TABLE order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
+    old_status TEXT CHECK (old_status IS NULL OR old_status IN ('en_cours', 'servie', 'annulee')),
+    new_status TEXT NOT NULL CHECK (new_status IN ('en_cours', 'servie', 'annulee')),
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Index pour les jointures et les filtres courants.
 CREATE INDEX idx_customers_name ON customers(name);
 CREATE INDEX idx_products_category ON products(category_id);
@@ -84,5 +93,6 @@ CREATE INDEX idx_orders_user ON orders(user_id);
 CREATE INDEX idx_orders_status_date ON orders(status, created_at);
 CREATE UNIQUE INDEX idx_orders_idempotency_key ON orders(idempotency_key);
 CREATE INDEX idx_order_lines_product ON order_lines(product_id);
+CREATE INDEX idx_order_status_history_order_date ON order_status_history(order_id, changed_at, id);
 
 COMMIT;

@@ -21,7 +21,7 @@ php -S localhost:8080 -t public
 
 Ouvrir [localhost:8080](http://localhost:8080/). Si ton système utilise plusieurs versions de PHP, lance le serveur avec celle qui dispose des extensions, par exemple `php8.1 -S localhost:8080 -t public`.
 
-Au premier accès, le bootstrap crée `storage/database.sqlite` à partir de [schema.sql](database/schema.sql) et [seed.sql](database/seed.sql). Une base existante est réutilisée. Pour rejouer la démo sur une base neuve, arrête le serveur, renomme la base existante pour la sauvegarder et relance le serveur. Une ancienne base ne reçoit pas automatiquement les nouvelles colonnes du schéma.
+Au premier accès, le bootstrap crée `storage/database.sqlite` à partir de [schema.sql](database/schema.sql) et [seed.sql](database/seed.sql). Une base existante reçoit les migrations additives prévues par le bootstrap, notamment la table d’historique des statuts. Pour rejouer la démo sur une base neuve, arrête le serveur, renomme la base existante pour la sauvegarder et relance le serveur.
 
 ## Comptes de démonstration
 

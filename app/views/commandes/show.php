@@ -74,6 +74,48 @@
         </div>
     <?php endif; ?>
 
+    <h2>Historique des changements de statut</h2>
+    <?php if ($statusHistory === []): ?>
+        <p>Aucun changement de statut enregistré.</p>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Ancien statut</th>
+                        <th scope="col">Nouveau statut</th>
+                        <th scope="col">Utilisateur</th>
+                        <th scope="col">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($statusHistory as $change): ?>
+                        <tr>
+                            <td>
+                                <?= $change['old_status'] === null
+                                    ? '—'
+                                    : e(match ($change['old_status']) {
+                                        'en_cours' => 'En cours',
+                                        'servie' => 'Servie',
+                                        'annulee' => 'Annulée',
+                                        default => $change['old_status'],
+                                    }) ?>
+                            </td>
+                            <td><?= e(match ($change['new_status']) {
+                                'en_cours' => 'En cours',
+                                'servie' => 'Servie',
+                                'annulee' => 'Annulée',
+                                default => $change['new_status'],
+                            }) ?></td>
+                            <td><?= e($change['user_name']) ?></td>
+                            <td><?= e($change['changed_at']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+
     <?php if ($order['status'] === 'en_cours'): ?>
         <form method="post" action="<?= e(url('/commandes/' . (int) $order['id'] . '/servir' . ($returnQuery === '' ? '' : '?' . http_build_query(['retour' => $returnQuery])))) ?>">
             <?= Csrf::field() ?>
