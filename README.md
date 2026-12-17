@@ -50,8 +50,12 @@ Sur une base de démo neuve, une période couvrant tout le seed affiche 2 comman
 ## Organisation
 
 - `public/` contient le point d’entrée et les ressources CSS et JavaScript.
-- `app/routes/`, `app/controllers/` et `app/services/` définissent le routage, les actions et la validation.
-- `app/repositories/` contient les accès à SQLite et `app/views/` les vues PHP.
+- `app/routes.php` associe les URL aux actions Flight.
+- `app/Controllers/` contient les actions HTTP et leurs validations.
+- `app/Models/` contient les requêtes SQL et les opérations sur SQLite.
+- `app/Views/` contient les pages PHP et leur mise en page.
+- `app/core/` conserve les utilitaires de sécurité partagés (session, CSRF, authentification et erreurs).
+- `app/config.php` définit l’emplacement de la base; `app/bootstrap.php` initialise SQLite et Flight.
 - `database/` contient les scripts d’initialisation de la base locale.
 
 [Maquettes des écrans](docs/MAQUETTES.md) · [Charte graphique](docs/CHARTE.md) · [Note de recherche](docs/NOTE_RECHERCHE.md)

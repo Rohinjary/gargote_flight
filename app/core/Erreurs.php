@@ -24,7 +24,7 @@ class Erreurs
         }
 
         ob_start();
-        require __DIR__ . '/../views/errors/status.php';
+        require __DIR__ . '/../Views/errors/status.php';
         $html = ob_get_clean();
 
         Flight::response()->clear()->status($status)->write($html)->send();
