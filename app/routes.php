@@ -29,6 +29,9 @@ require_once __DIR__ . '/Controllers/PreferencesController.php';
 require_once __DIR__ . '/Controllers/ProductController.php';
 require_once __DIR__ . '/Controllers/ProfilController.php';
 require_once __DIR__ . '/Controllers/TrashController.php';
+
+require_once __DIR__ . '/api/routes.php';
+
 Flight::route('GET /', [CatalogController::class, 'root']);
 
 Flight::route('GET /catalogue', [CatalogController::class, 'index']);
