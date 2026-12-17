@@ -528,4 +528,76 @@ class Order
             throw $exception;
         }
     }
+
+    public static function lister(): array
+    {
+        $pdo = new PDO(Flight::db());
+        return $pdo->query('SELECT * FROM commandes ORDER BY id')
+                   ->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function trouver(int $id): ?array
+    {
+        $pdo = new PDO(Flight::db());
+        $statement = $pdo->prepare('SELECT * FROM commandes WHERE id = :id');
+        $statement->execute(['id' => $id]);
+        $commande = $statement->fetch(PDO::FETCH_ASSOC);
+        return $commande === false ? null : $commande;
+        // TODO : requête préparée, retourne null si absent
+    }
+
+    public static function creer(array $data): int
+    {
+        $pdo = new PDO(Flight::db());
+        $statement = $pdo->prepare(
+            'INSERT INTO orders (customer_id, user_id, idempotency_key, status, created_at)
+             VALUES (:customer_id, :user_id, :idempotency_key, status, CURRENT_TIMESTAMP)'
+        );
+        $statement->execute([
+            'customer_id' => $data['customer_id'],
+            'user_id' => $data['user_id'],
+            'idempotency_key' => $data['idempotency_key'],
+            'status' => $data['status'],
+        ]);
+        return (int) $pdo->lastInsertId();
+
+        // TODO : INSERT, retourne l'id créé
+    }
+
+    public static function modifier(int $id, array $data): bool
+    {
+        $pdo = new PDO(Flight::db());
+        $statement = $pdo->prepare(
+            'UPDATE orders
+             SET customer_id = :customer_id,
+                 user_id = :user_id,
+                 idempotency_key = :idempotency_key,
+                 status = :status,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id'
+        );
+        $statement->execute([
+            'id' => $id,
+            'customer_id' => $data['customer_id'],
+            'user_id' => $data['user_id'],
+            'idempotency_key' => $data['idempotency_key'],
+            'status' => $data['status'],
+        ]);
+        return $statement->rowCount() > 0;
+        // TODO : UPDATE, retourne false si aucune ligne modifiée
+    }
+
+    public static function supprimer(int $id): bool
+    {
+        $pdo = new PDO(Flight::db());   
+        $statement = $pdo->prepare(
+            'UPDATE orders
+             SET deleted_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+        return $statement->rowCount() > 0;
+        // TODO : DELETE
+    }
 }
