@@ -7,6 +7,12 @@ class Erreurs
     {
         Flight::map('error', [self::class, 'serveur']);
         Flight::map('notFound', static function (): void {
+            $path = Flight::request()->url;
+            if ($path === '/api' || str_starts_with($path, '/api/')) {
+                Flight::json(['erreur' => 'Route API introuvable'], 404);
+                return;
+            }
+
             self::afficher(404, 'Page introuvable', 'Vérifiez l’adresse ou retournez à l’accueil.');
         });
     }

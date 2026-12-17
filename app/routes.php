@@ -111,3 +111,4 @@ Flight::route('GET /corbeille', [TrashController::class, 'index']);
 Flight::route('POST /corbeille/@type/@id/restaurer', [TrashController::class, 'restore']);
 Flight::route('GET /corbeille/@type/@id/supprimer', [TrashController::class, 'confirmDelete']);
 Flight::route('POST /corbeille/@type/@id/supprimer', [TrashController::class, 'delete']);
+

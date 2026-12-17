@@ -9,8 +9,10 @@ class CommandeControllerV1
         Flight::json($liste);
     }
 
-    public static function lire(int $id): void
+    public static function lire(string $id): void
     {
+        $id = (int) $id;
+
         $commande = (new Order(Flight::db()))->trouver($id);
 
         if ($commande) {
