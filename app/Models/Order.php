@@ -568,16 +568,14 @@ class Order
              SET customer_id = :customer_id,
                  user_id = :user_id,
                  idempotency_key = :idempotency_key,
-                 status = :status,
                  updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id'
+             WHERE id = :id AND deleted_at IS NULL AND status = \'en_cours\''
         );
         $statement->execute([
             'id' => $id,
             'customer_id' => $data['customer_id'],
             'user_id' => $data['user_id'],
             'idempotency_key' => $data['idempotency_key'],
-            'status' => $data['status'],
         ]);
         return $statement->rowCount() > 0;
     }
@@ -586,9 +584,12 @@ class Order
     {
         $statement = $this->pdo->prepare(
             'UPDATE orders
-             SET deleted_at = CURRENT_TIMESTAMP,
+             SET status = \'annulee\',
+                 cancelled_at = CURRENT_TIMESTAMP,
+                 cancellation_reason = \'Supprimée via l’API\',
+                 deleted_at = CURRENT_TIMESTAMP,
                  updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id'
+             WHERE id = :id AND deleted_at IS NULL AND status = \'en_cours\''
         );
         $statement->execute(['id' => $id]);
         return $statement->rowCount() > 0;
