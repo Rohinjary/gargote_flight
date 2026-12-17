@@ -543,20 +543,13 @@ class OrderController
             mixed $quantities
         ): array
         {
-            $errors = [];
             $normalizedCustomerName = is_string($customerName) ? trim($customerName) : '';
             $phone = is_string($customerPhone) ? trim($customerPhone) : '';
             $normalizedCustomerPhone = preg_replace('/\s+/', '', $phone);
-    
-            if ($normalizedCustomerName === '') {
-                $errors['customer_name'] = 'Saisissez le nom du client.';
-            }
-    
-            if ($normalizedCustomerPhone === '') {
-                $errors['customer_phone'] = 'Saisissez le numéro de téléphone du client.';
-            } elseif (!preg_match('/\A\+?[0-9]{8,15}\z/', $normalizedCustomerPhone)) {
-                $errors['customer_phone'] = 'Saisissez de 8 à 15 chiffres, avec un + initial si nécessaire.';
-            }
+            $errors = Order::valider([
+                'customer_name' => $customerName,
+                'customer_phone' => $customerPhone,
+            ]);
     
             $lineResult = self::validateLines($productIds, $quantities);
             $errors += $lineResult['errors'];

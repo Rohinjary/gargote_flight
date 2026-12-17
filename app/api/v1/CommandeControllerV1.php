@@ -19,6 +19,12 @@ class CommandeControllerV1
         return $data;
     }
 
+    private static function erreurValidation(array $errors): void
+    {
+        $field = (string) array_key_first($errors);
+        Reponse::erreur($field . ' : ' . $errors[$field], 400);
+    }
+
     public static function lister(): void
     {
         $liste = (new Order(Flight::db()))->lister();
@@ -48,12 +54,16 @@ class CommandeControllerV1
         if ($data === null) {
             return;
         }
-        if (!isset($data['customer_id'], $data['user_id'])
-            || filter_var($data['customer_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false
-            || filter_var($data['user_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false
-            || (isset($data['status']) && $data['status'] !== 'en_cours')
-            || (isset($data['idempotency_key']) && !is_string($data['idempotency_key']))) {
-            Reponse::erreur('Données de commande invalides (customer_id et user_id sont requis)', 400);
+        $errors = Order::valider($data);
+        if (!isset($data['customer_id'], $data['user_id'])) {
+            $errors['customer_id'] = 'obligatoire';
+            $errors['user_id'] = 'obligatoire';
+        }
+        if (isset($data['status']) && $data['status'] !== 'en_cours') {
+            $errors['status'] = 'seul le statut en_cours est autorisé à la création';
+        }
+        if ($errors !== []) {
+            self::erreurValidation($errors);
             return;
         }
 
@@ -80,11 +90,16 @@ class CommandeControllerV1
         if ($data === null) {
             return;
         }
-        if ($orderId === null || !isset($data['customer_id'], $data['user_id'])
-            || filter_var($data['customer_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false
-            || filter_var($data['user_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false
-            || (isset($data['idempotency_key']) && !is_string($data['idempotency_key']))) {
-            Reponse::erreur('Identifiant ou données de commande invalides', 400);
+        $errors = Order::valider($data);
+        if (!isset($data['customer_id'], $data['user_id'])) {
+            $errors['customer_id'] = 'obligatoire';
+            $errors['user_id'] = 'obligatoire';
+        }
+        if ($orderId === null) {
+            $errors['id'] = 'entier positif attendu';
+        }
+        if ($errors !== []) {
+            self::erreurValidation($errors);
             return;
         }
 

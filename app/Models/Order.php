@@ -5,6 +5,46 @@ require_once __DIR__ . '/OrderReporting.php';
 
 class Order
 {
+    /**
+     * Valide les champs communs saisis pour un client de commande.
+     * Les validations propres aux lignes et aux identifiants restent complémentaires.
+     *
+     * @return array<string, string>
+     */
+    public static function valider(array $data): array
+    {
+        $errors = [];
+        if (array_key_exists('customer_id', $data) || array_key_exists('user_id', $data)) {
+            foreach (['customer_id', 'user_id'] as $field) {
+                if (filter_var($data[$field] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+                    $errors[$field] = 'entier positif attendu';
+                }
+            }
+        } else {
+            $name = $data['customer_name'] ?? null;
+            if (!is_string($name) || trim($name) === '') {
+                $errors['customer_name'] = 'Saisissez le nom du client.';
+            }
+
+            $phone = $data['customer_phone'] ?? null;
+            $normalizedPhone = is_string($phone) ? preg_replace('/\s+/', '', trim($phone)) : '';
+            if ($normalizedPhone === '') {
+                $errors['customer_phone'] = 'Saisissez le numéro de téléphone du client.';
+            } elseif (!preg_match('/\A\+?[0-9]{8,15}\z/', $normalizedPhone)) {
+                $errors['customer_phone'] = 'Saisissez de 8 à 15 chiffres, avec un + initial si nécessaire.';
+            }
+        }
+
+        if (isset($data['status']) && !in_array($data['status'], ['en_cours', 'servie', 'annulee'], true)) {
+            $errors['status'] = 'statut invalide';
+        }
+        if (isset($data['idempotency_key']) && !is_string($data['idempotency_key'])) {
+            $errors['idempotency_key'] = 'chaîne attendue';
+        }
+
+        return $errors;
+    }
+
     public const ATTRIBUTES = 'orders.id, orders.customer_id, orders.user_id, orders.status,
         orders.created_at, orders.updated_at, orders.served_at, orders.cancelled_at,
         orders.cancellation_reason, orders.deleted_at';
